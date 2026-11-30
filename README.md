@@ -11,7 +11,7 @@
 
 | Файл | Призначення |
 |---|---|
-| [`report.pdf`](report.pdf) | Звіт у PDF (титульна сторінка, 5 розділів, лістинги, рисунки) |
+| [`report.pdf`](report.pdf) | Звіт у PDF (титульна сторінка, 6 розділів, лістинги, рисунки) |
 | [`report.docx`](report.docx) | Редакційна версія звіту в DOCX |
 | [`uml-diagram.png`](uml-diagram.png) | UML-діаграма класів окремим файлом (висока роздільність) |
 | [`docs/uml/uml-source.nomnoml`](docs/uml/uml-source.nomnoml) | Повне nomnoml-джерело діаграми |

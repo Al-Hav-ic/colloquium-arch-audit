@@ -55,8 +55,7 @@ product_resource = read(r"\app\Http\Resources\ProductResource.php")
 product_policy = read(r"\app\Policies\ProductPolicy.php")
 system_controller = read(r"\app\Http\Controllers\SystemController.php")
 
-body = """<h2>1. Титульна сторінка</h2>
-<h1>КОЛОКВІУМ</h1>
+body = r"""<h1>КОЛОКВІУМ</h1>
 <p class="tp-topic"><strong>Архітектурний аудит та оптимізація вебзастосунку на базі PHP/Laravel</strong></p>
 <p class="tp-line">Варіант №6</p>
 <p class="tp-line">Дисципліна: «Технології розробки програмного забезпечення»</p>
@@ -66,13 +65,28 @@ body = """<h2>1. Титульна сторінка</h2>
 <p class="tp-line">м. Івано-Франківськ</p>
 <p class="tp-line">GitHub: <a href="https://github.com/Al-Hav-ic/colloquium-arch-audit">https://github.com/Al-Hav-ic/colloquium-arch-audit</a></p>
 
-<h2>2. Мета роботи та характеристика предметної галузі</h2>
+<h2>1. Мета роботи</h2>
 <p>Мета колоквіуму — провести архітектурний аудит вебзастосунку «Система продажу товарів у супермаркеті», застосувати вичерпніші патерни архітектури (Service Layer, DTO, FormRequest, JsonResource, Policies) та механізми оптимізації продуктивності (кешування маршрутів, eager loading), а також сформувати науково-практичний звіт.</p>
-<p>Предметна галузь — інформаційна система продажу товарів у супермаркеті на стеку PHP 8.2 / Laravel 12 / Blade / Eloquent / SQLite. Ключові сутності бази даних: <strong>User</strong>, <strong>Customer</strong>, <strong>Product</strong>, <strong>Category</strong>, <strong>Order</strong>, <strong>OrderItem</strong> (допоміжно — Discount, Payment, Cart, CartItem, Review).</p>
-<p>Ролі користувачів: <strong>гість</strong> (перегляд каталогу та товарів), <strong>покупець</strong> (оформлення замовлення), <strong>адміністратор</strong> (управління товарами та довідниками), <strong>модератор</strong> (одобрення відгуків).</p>
-<p>Основні прецеденти, взяті з лабораторної роботи №2: переглянути каталог, переглянути товар, додати товар, оформити замовлення, застосувати знижку.</p>
+<p>Попередні лабораторні роботи (2–8) створили розгорнуту інформаційну систему продажу товарів у супермаркеті; саме попередній стан системи (код із гілки лаб. 8) став предметом архітектурного аудиту та рефакторингу.</p>
 
-<h2>3. Відповіді на теоретично-практичні питання (варіант 6)</h2>
+<h2>2. Відповідність до методички</h2>
+<p>Звіт структуровано за тією ж схемою, що й звіти з лабораторних робіт: розділ про мету, відповідність до методички, хід виконання, скрішоти та висновки.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Тема / вимога</th><th>Реалізація в колоквіумі</th><th>Статус</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>Архітектурний аудит: SRP, Service Layer, DTO, FormRequest, JsonResource, Policies</td><td>Thin контролери + <code>ProductService</code> + <code>ProductDTO</code> + <code>StoreProductRequest</code>/<code>UpdateProductRequest</code> + <code>ProductResource</code> + <code>ProductPolicy</code></td><td>✅</td></tr>
+<tr><td>2</td><td>UML-діаграма класів (супермаркет, Product — лаб. 2)</td><td><code>docs/uml/uml-source.nomnoml</code> → <code>uml-diagram.png</code></td><td>✅</td></tr>
+<tr><td>3</td><td>Маршрутизація та кешування (лаб. 5–6)</td><td><code>routes/web.php</code>, <code>routes/api.php</code>, <code>php artisan route:cache</code></td><td>✅</td></tr>
+<tr><td>4</td><td>Тестування ідентичності бізнес-логіки Web + API</td><td><code>ProductWebAndApiConsistencyTest</code></td><td>✅</td></tr>
+<tr><td>5</td><td>CI/CD: Issue → гілка → PR → зелений пайплайн</td><td>GitHub Actions <code>php-ci.yml</code></td><td>✅</td></tr>
+</tbody>
+</table>
+<p>Колоквіум продовжує традицію лабораторних робіт: кожен етап (архітектура, UML, API, UI, тестування, CI) перевіряється практикою, лістингами коду та скрішотами.</p>
+
+<h2>3. Теоретично-практичний аудит вебзастосунку (варіант 6)</h2>
+<p>Архітектурний аудит вебзастосунку «Система продажу товарів у супермаркеті» (колоквіум, варіант №6) реалізовано чотирма теоретично-практичними блоками: аналіз тонких контролерів, захист від Mass Assignment, узгодження Web + API та серверний рендеринг Blade. Кожне питання супроводжується доказом у коді репозиторія <a href="https://github.com/Al-Hav-ic/colloquium-arch-audit">colloquium-arch-audit</a>.</p>
 
 <h3>Питання 1. Принцип єдиної відповідальності (SRP) у трирівневій архітектурі</h3>
 <p>У трирівневій архітектурі вебзастосунку (презентатор/контролер → сервісний шар/бізнес → модель/інфраструктура) принцип SRP застосовується на кожному з рівнів. <strong>«Тонкий» контролер</strong> має лише одну відповідальність — приймати HTTP-запит, делегувати бізнес-логіку та формувати HTTP-відповідь; усі дії бізнес-логіки виносяться у сервісний шар.</p>
@@ -109,19 +123,31 @@ body = """<h2>1. Титульна сторінка</h2>
 <p><strong>Форма редагування (resources/views/shop/edit.blade.php):</strong></p>
 @@BLADE_EDIT@@
 
-<h2>4. Візуальний архітектурний аудит (UML-діаграма класів)</h2>
-<p>Процедура генерації діаграми: <code>composer require andyabih/laravel-to-uml --dev</code>; <code>php artisan vendor:publish --provider="Andyabih\\LaravelToUML\\LaravelToUMLServiceProvider"</code>; <code>APP_ENV=local</code>, <code>APP_DEBUG=true</code>; <code>php artisan optimize:clear</code>; <code>php artisan serve</code>; відкрити <code>http://127.0.0.1:8000/uml</code>; експортувати зображення.</p>
+<h2>4. Хід виконання роботи</h2>
+
+<h3>4.1. Аналіз попереднього стану та застосування патернів</h3>
+<p>Початковий стан коду лабораторної роботи №8 (гілка <code>main</code>): веб-контролер <code>WebProductController</code> та API-контролер <code>Api\ProductApiController</code> виконували бізнес-операції без єдиного сервісного шару, а валідація та DTO були розкидані по контролерах.</p>
+<p>У колоквіумі архітектурний аудит зафіксував такі проблеми та вирішення:</p>
+<ol>
+<li><strong>Service Layer</strong> (<code>app/Services/ProductService.php</code>) — єдина точка створення/оновлення товару для Web і API.</li>
+<li><strong>DTO</strong> (<code>app/DTOs/ProductDTO.php</code>) — типізований контракт бізнес-даних між контролером і сервісом.</li>
+<li><strong>FormRequest</strong> (<code>app/Http/Requests/StoreProductRequest.php</code>, <code>UpdateProductRequest.php</code>) — валідація до контролера, без «тонкого» контролера.</li>
+<li><strong>JsonResource</strong> (<code>app/Http/Resources/ProductResource.php</code>) — стабільний JSON-контракт API.</li>
+<li><strong>Policy</strong> (<code>app/Policies/ProductPolicy.php</code>) — спільний шар авторизації для вебу та API.</li>
+</ol>
+<p>Результат: контролери перетворилися на «тонкі» приймачі HTTP-запитів, а бізнес-правила залишилися в сервісному шарі.</p>
+
+<h3>4.2. UML-діаграма класів</h3>
+<p>Процедура генерації діаграми: <code>composer require andyabih/laravel-to-uml --dev</code>; <code>php artisan vendor:publish --provider="Andyabih\LaravelToUML\LaravelToUMLServiceProvider"</code>; <code>APP_ENV=local</code>, <code>APP_DEBUG=true</code>; <code>php artisan optimize:clear</code>; <code>php artisan serve</code>; відкрити <code>http://127.0.0.1:8000/uml</code>; експортувати зображення.</p>
 <p>Рис. 1 — UML-діаграма класів інформаційної системи «Супермаркет» (Product vertical slice, нормалізований вивід рушія <code>nomnoml</code>).</p>
 @@UML_IMG@@
 <p>Аналіз текстового графа залежностей: ланцюжок <code>Controller → FormRequest → Service → Model</code> простежується, а для API та Web використовується одна спільна ланцюжина (<code>Api.ProductApiController → StoreProductRequest → ProductDTO → ProductService → Product</code>).</p>
 @@GRAPH@@
 
-<h2>5. Аудит системи маршрутизації та оптимізації кешування</h2>
-<h3>4.1. Лістинг routes/web.php</h3>
+<h3>4.3. Аудит маршрутизації та оптимізація кешування</h3>
+<p>Перш за все перевірено наявність усіх маршрутів: усі маршрути повинні використовувати методи контролерів, а не анонімні функції, щоб карту могли повністю серіалізувати.</p>
 @@WEBROUTES@@
-<h3>4.2. Лістинг routes/api.php</h3>
 @@APIROUTES@@
-<h3>4.3. Перелік активних маршрутів</h3>
 <p>Рис. 2 — Результат виконання команди <code>php artisan route:list --except-vendor -v</code> (частина 1 з 4).</p>
 @@RL1@@
 <p>Рис. 3 — Результат виконання команди <code>php artisan route:list --except-vendor -v</code> (частина 2 з 4).</p>
@@ -130,16 +156,68 @@ body = """<h2>1. Титульна сторінка</h2>
 @@RL3@@
 <p>Рис. 5 — Результат виконання команди <code>php artisan route:list --except-vendor -v</code> (частина 4 з 4).</p>
 @@RL4@@
-<h3>4.4. Перевірка кешування маршрутів</h3>
 <p>Рис. 6 — Вивід команди <code>php artisan route:cache</code>.</p>
 @@RLCACHE@@
 <p>Рис. 7 — Вивід команди <code>php artisan route:clear</code>.</p>
-@@RLCLEAR@@
 <p>Компіляція маршрутів у файл <code>bootstrap/cache/routes-v7.php</code> дозволяє Laravel завантажувати готову карту маршрутів замість повторного парсингу при кожному запиті. Анонімні функції (<code>Closure</code>) не серіалізуються в кеш і тому блокують кешування — у цьому проєкті усі маршрути використовують методи контролерів.</p>
+<h3>4.4. Тестування, CI та деплой</h3>
+<p>Після рефакторингу виконано середовішні тести: <code>php artisan test</code> → <strong>40 passed, 136 assertions</strong>; Pint перевірено; GitHub Actions виконав пайплайн <code>php-ci.yml</code>.</p>
+<p>Рис. 8 — Вивід команди <code>php artisan test</code>: 40 passed (136 assertions).</p>
+@@TESTIMG@@
 
-<h2>6. Загальні висновки</h2>
-<p>Впровадження Service Layer, DTO, FormRequest, JsonResource та Policies забезпечує принцип SRP, захищає від Mass Assignment, дозволяє одноразово тестувати бізнес-логіку Web і API та одночасно керувати доступом. Blade-рушій забезпечує SSR з захистом від XSS/CSRF, а механізми кешування маршрутів і eager loading оптимізують продуктивність вебзастосунку.</p>
+<h2>5. Скрішоти</h2>
+<p>Нижче наведено перелік скріншотів, використаних у звіті.</p>
+<table>
+<thead>
+<tr><th>№</th><th>Файл</th><th>Що демонструє</th></tr>
+</thead>
+<tbody>
+<tr><td>01</td><td><code>uml-diagram.png</code></td><td>UML-діаграма класів (Product vertical slice)</td></tr>
+<tr><td>02</td><td><code>docs/audit/route-list-1.png</code></td><td><code>php artisan route:list --except-vendor -v</code> — частина 1 з 4</td></tr>
+<tr><td>03</td><td><code>docs/audit/route-list-2.png</code></td><td><code>php artisan route:list --except-vendor -v</code> — частина 2 з 4</td></tr>
+<tr><td>04</td><td><code>docs/audit/route-list-3.png</code></td><td><code>php artisan route:list --except-vendor -v</code> — частина 3 з 4</td></tr>
+<tr><td>05</td><td><code>docs/audit/route-list-4.png</code></td><td><code>php artisan route:list --except-vendor -v</code> — частина 4 з 4</td></tr>
+<tr><td>06</td><td><code>docs/audit/route-cache.png</code></td><td><code>php artisan route:cache</code></td></tr>
+<tr><td>07</td><td><code>docs/audit/route-clear.png</code></td><td><code>php artisan route:clear</code></td></tr>
+<tr><td>08</td><td><code>docs/audit/tests.png</code></td><td><code>php artisan test</code> — 40 passed (136 assertions)</td></tr>
+</tbody>
+</table>
+
+<h2>6. Висновки</h2>
+<p>Загальні висновки за результатами архітектурного аудиту та рефакторингу вебзастосунку:</p>
+<ol>
+<li><strong>Service Layer, DTO, FormRequest, JsonResource та Policies</strong> забезпечують принцип SRP, захищають від Mass Assignment і дозволяють одноразово тестувати бізнес-логіку Web і API.</li>
+<li><strong>Blade-рушій забезпечує серверний рендеринг (SSR)</strong> з захистом від XSS/CSRF, а механізми кешування маршрутів і eager loading оптимізують продуктивність вебзастосунку.</li>
+<li><strong>Маршрутизація</strong> повністю декомпозована: усі маршрути перевірено, наявність Closure-замкнень відсутня, тому карта маршрутів серіалізується у <code>bootstrap/cache/routes-v7.php</code>.</li>
+<li><strong>Тестування</strong> підтверджує узгодженість бізнес-логіки Web + API: <code>php artisan test</code> → <strong>40 passed, 136 assertions</strong>.</li>
+</ol>
 """
+
+body = body.replace("@@BEFORE@@", code_block(before_store, "До: app/Http/Controllers/Web/ProductController.php — store() (лаб. 5)"))
+body = body.replace("@@WEBCTL@@", code_block(web_controller, "Після: app/Http/Controllers/Web/ProductController.php (store/update/destroy)"))
+body = body.replace("@@PRODUCT@@", code_block(product_model, "app/Models/Product.php ($fillable, $casts)"))
+body = body.replace("@@CUSTOMER@@", code_block(customer_model, "app/Models/Customer.php ($fillable, $casts)"))
+body = body.replace("@@TESTS@@", code_block(tests_file, "tests/Feature/ProductWebAndApiConsistencyTest.php"))
+body = body.replace("@@BLADE_CREATE@@", code_block(blade_create, "resources/views/shop/create.blade.php"))
+body = body.replace("@@BLADE_EDIT@@", code_block(blade_edit, "resources/views/shop/edit.blade.php"))
+body = body.replace("@@WEBROUTES@@", code_block(web_routes, "routes/web.php"))
+body = body.replace("@@APIROUTES@@", code_block(api_routes, "routes/api.php"))
+body = body.replace("@@UML_IMG@@", '<img src="uml-diagram.png" alt="UML diagram">')
+body = body.replace("@@GRAPH@@", code_block(
+    "Web.ProductController -> StoreProductRequest -> ProductService -> Product\n"
+    "Api.ProductApiController -> StoreProductRequest -> ProductDTO -> ProductService -> Product\n"
+    "ProductService -> ProductDTO -> Product\n"
+    "ProductPolicy -> User\n"
+    "ProductPolicy -> Product",
+    "Текстовий граф залежностей (Product vertical slice)",
+))
+body = body.replace("@@RL1@@", '<img src="docs/audit/route-list-1.png" alt="route list part 1">')
+body = body.replace("@@RL2@@", '<img src="docs/audit/route-list-2.png" alt="route list part 2">')
+body = body.replace("@@RL3@@", '<img src="docs/audit/route-list-3.png" alt="route list part 3">')
+body = body.replace("@@RL4@@", '<img src="docs/audit/route-list-4.png" alt="route list part 4">')
+body = body.replace("@@RLCACHE@@", '<img src="docs/audit/route-cache.png" alt="route cache">')
+body = body.replace("@@RLCLEAR@@", '<img src="docs/audit/route-clear.png" alt="route clear">')
+body = body.replace("@@TESTIMG@@", '<img src="docs/audit/tests.png" alt="php artisan test">')
 
 html_doc = """<!DOCTYPE html>
 <html lang="uk">
@@ -169,31 +247,6 @@ ul, ol { margin: 4pt 0; }
 </body>
 </html>
 """
-
-body = body.replace("@@BEFORE@@", code_block(before_store, "До: app/Http/Controllers/Web/ProductController.php — store() (лаб. 5)"))
-body = body.replace("@@WEBCTL@@", code_block(web_controller, "Після: app/Http/Controllers/Web/ProductController.php (store/update/destroy)"))
-body = body.replace("@@PRODUCT@@", code_block(product_model, "app/Models/Product.php ($fillable, $casts)"))
-body = body.replace("@@CUSTOMER@@", code_block(customer_model, "app/Models/Customer.php ($fillable, $casts)"))
-body = body.replace("@@TESTS@@", code_block(tests_file, "tests/Feature/ProductWebAndApiConsistencyTest.php"))
-body = body.replace("@@BLADE_CREATE@@", code_block(blade_create, "resources/views/shop/create.blade.php"))
-body = body.replace("@@BLADE_EDIT@@", code_block(blade_edit, "resources/views/shop/edit.blade.php"))
-body = body.replace("@@WEBROUTES@@", code_block(web_routes, "routes/web.php"))
-body = body.replace("@@APIROUTES@@", code_block(api_routes, "routes/api.php"))
-body = body.replace("@@UML_IMG@@", '<img src="uml-diagram.png" alt="UML diagram">')
-body = body.replace("@@GRAPH@@", code_block(
-    "Web.ProductController -> StoreProductRequest -> ProductService -> Product\n"
-    "Api.ProductApiController -> StoreProductRequest -> ProductDTO -> ProductService -> Product\n"
-    "ProductService -> ProductDTO -> Product\n"
-    "ProductPolicy -> User\n"
-    "ProductPolicy -> Product",
-    "Текстовий граф залежностей (Product vertical slice)",
-))
-body = body.replace("@@RL1@@", '<img src="docs/audit/route-list-1.png" alt="route list part 1">')
-body = body.replace("@@RL2@@", '<img src="docs/audit/route-list-2.png" alt="route list part 2">')
-body = body.replace("@@RL3@@", '<img src="docs/audit/route-list-3.png" alt="route list part 3">')
-body = body.replace("@@RL4@@", '<img src="docs/audit/route-list-4.png" alt="route list part 4">')
-body = body.replace("@@RLCACHE@@", '<img src="docs/audit/route-cache.png" alt="route cache">')
-body = body.replace("@@RLCLEAR@@", '<img src="docs/audit/route-clear.png" alt="route clear">')
 
 html_doc = html_doc.replace("@@BODY@@", body)
 
