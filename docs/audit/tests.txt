@@ -1,0 +1,9 @@
+   PASS  Tests\Feature\PersistenceProtectionTest
+  ✓ fillable ignores service fields and casts normalize types                                                    0.48s  
+  ✓ request cannot spoof product owner                                                                           0.08s  
+
+   PASS  Tests\Feature\ProductWebAndApiConsistencyTest
+  ✓ web and api share service and persist identical state                                                        0.06s  
+
+  Tests:    3 passed (23 assertions)
+  Duration: 0.74s

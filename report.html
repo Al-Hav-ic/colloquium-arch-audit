@@ -9,6 +9,8 @@ h1 { font-size: 16pt; text-align: center; }
 h2 { font-size: 14pt; margin-top: 18pt; }
 h3 { font-size: 12pt; margin-top: 12pt; }
 p { text-align: justify; }
+.tp-topic { text-align: center; font-size: 15pt; font-weight: bold; margin-top: 3cm; }
+.tp-line { text-align: center; font-size: 13pt; margin: 2pt 0; }
 .code-title { font-weight: bold; font-size: 10pt; margin-top: 8pt; }
 .code { font-family: Consolas, monospace; font-size: 9pt; background: #f4f4f4; padding: 8px; border: 1px solid #ccc; white-space: pre; overflow-x: auto; }
 img { max-width: 100%; height: auto; display: block; margin: 10pt auto; }
@@ -16,66 +18,73 @@ img { max-width: 100%; height: auto; display: block; margin: 10pt auto; }
 table { border-collapse: collapse; width: 100%; margin: 8pt 0; }
 th, td { border: 1px solid #000; padding: 4pt; font-size: 10pt; }
 th { background: #eee; }
-ul { margin: 4pt 0; }
+ul, ol { margin: 4pt 0; }
 </style>
 </head>
 <body>
-
 <h1>КОЛОКВІУМ</h1>
-<p style="text-align:center;"><strong>Архітектурний аудит та оптимізація вебзастосунку на базі PHP/Laravel</strong></p>
-<p style="text-align:center;">Варіант №6</p>
-<p style="text-align:center;">Студент: Гавриленко Олексій<br>Група: (вкажіть групу)<br>GitHub: https://github.com/Al-Hav-ic/colloquium-arch-audit</p>
+<p class="tp-topic"><strong>Архітектурний аудит та оптимізація вебзастосунку на базі PHP/Laravel</strong></p>
+<p class="tp-line">Варіант №6</p>
+<p class="tp-line">Дисципліна: «Технології розробки програмного забезпечення»</p>
+<p class="tp-line">Виконав: Гавриленко Олексій (Al-Hav-ic)</p>
+<p class="tp-line">Студент групи КН-41</p>
+<p class="tp-line">Карпатський національний університет</p>
+<p class="tp-line">м. Івано-Франківськ</p>
+<p class="tp-line">GitHub: <a href="https://github.com/Al-Hav-ic/colloquium-arch-audit">https://github.com/Al-Hav-ic/colloquium-arch-audit</a></p>
 
 <h2>1. Мета роботи та характеристика предметної галузі</h2>
-<p>Мета колоквіуму — провести архітектурний аудит вебзастосунку «Система продажу товарів у супермаркеті», оцінити застосування патернів (Service Layer, DTO, FormRequest, JsonResource, Policies) та механізмів оптимізації продуктивності (кешування маршрутів, eager loading).</p>
-<p>Предметна галузь — супермаркет. Ключові сутності БД: Product, Category, Customer, Order, OrderItem, Discount (6 сутностей). Ролі: гість (перегляд каталогу), покупець (оформлення замовлення), адміністратор (управління товарами). Основні прецеденти: переглянути каталог, переглянути товар, додати товар (партнер), оформити замовлення, застосувати знижку.</p>
+<p>Мета колоквіуму — провести архітектурний аудит вебзастосунку «Система продажу товарів у супермаркеті», застосувати вичерпніші патерни архітектури (Service Layer, DTO, FormRequest, JsonResource, Policies) та механізми оптимізації продуктивності (кешування маршрутів, eager loading), а також сформувати науково-практичний звіт.</p>
+<p>Предметна галузь — інформаційна система продажу товарів у супермаркеті на стеку PHP 8.2 / Laravel 12 / Blade / Eloquent / SQLite. Ключові сутності бази даних: <strong>User</strong>, <strong>Customer</strong>, <strong>Product</strong>, <strong>Category</strong>, <strong>Order</strong>, <strong>OrderItem</strong> (допоміжно — Discount, Payment, Cart, CartItem, Review).</p>
+<p>Ролі користувачів: <strong>гість</strong> (перегляд каталогу та товарів), <strong>покупець</strong> (оформлення замовлення), <strong>адміністратор</strong> (управління товарами та довідниками), <strong>модератор</strong> (одобрення відгуків).</p>
+<p>Основні прецеденти, взяті з лабораторної роботи №2: переглянути каталог, переглянути товар, додати товар, оформити замовлення, застосувати знижку.</p>
 
 <h2>2. Відповіді на теоретично-практичні питання (варіант 6)</h2>
 
 <h3>Питання 1. Принцип єдиної відповідальності (SRP) у трирівневій архітектурі</h3>
-<p>У «тонкому» контролері після рефакторингу залишаються 4 чіткі обов'язки:</p>
+<p>У трирівневій архітектурі вебзастосунку (презентатор/контролер → сервісний шар/бізнес → модель/інфраструктура) принцип SRP застосовується на кожному з рівнів. <strong>«Тонкий» контролер</strong> має лише одну відповідальність — приймати HTTP-запит, делегувати бізнес-логіку та формувати HTTP-відповідь; усі дії бізнес-логіки виносяться у сервісний шар.</p>
+<p>Після рефакторингу в колоквіумі в «тонкому» контролері Web-контролера залишаються 4 чіткі обов'язки:</p>
 <ol>
 <li>Прийняти HTTP-запит (через FormRequest).</li>
 <li>Делегувати бізнес-логіку сервісному шару (Service).</li>
-<li>Сформувати HTTP-відповідь (через JsonResource або Redirect).</li>
+<li>Сформувати HTTP-відповідь (через Redirect або JsonResource).</li>
 <li>Повернути статус-код і дані.</li>
 </ol>
 <p><strong>До рефакторингу (лаб. 5, store):</strong></p>
-<div class="code-title">До: app/Http/Controllers/Web/ProductController.php (store, лаб. 5)</div><pre class="code">public function store(Request $request): RedirectResponse
+<div class="code-title">До: app/Http/Controllers/Web/ProductController.php — store() (лаб. 5)</div><pre class="code">public function store(Request $request): RedirectResponse
 {
     $validated = $request-&gt;validate([
-        &#x27;name&#x27; =&gt; [&#x27;required&#x27;, &#x27;string&#x27;, &#x27;min:3&#x27;, &#x27;max:255&#x27;],
-        &#x27;sku&#x27; =&gt; [&#x27;required&#x27;, &#x27;string&#x27;, &#x27;max:64&#x27;, &#x27;unique:products,sku&#x27;],
-        &#x27;price&#x27; =&gt; [&#x27;required&#x27;, &#x27;numeric&#x27;, &#x27;min:0&#x27;],
-        &#x27;stock_qty&#x27; =&gt; [&#x27;required&#x27;, &#x27;integer&#x27;, &#x27;min:0&#x27;],
-        &#x27;category_id&#x27; =&gt; [&#x27;required&#x27;, &#x27;integer&#x27;, &#x27;exists:categories,id&#x27;],
-        &#x27;description&#x27; =&gt; [&#x27;nullable&#x27;, &#x27;string&#x27;, &#x27;max:2000&#x27;],
-        &#x27;is_active&#x27; =&gt; [&#x27;nullable&#x27;, &#x27;boolean&#x27;],
+        'name' =&gt; ['required', 'string', 'min:3', 'max:255'],
+        'sku' =&gt; ['required', 'string', 'max:64', 'unique:products,sku'],
+        'price' =&gt; ['required', 'numeric', 'min:0'],
+        'stock_qty' =&gt; ['required', 'integer', 'min:0'],
+        'category_id' =&gt; ['required', 'integer', 'exists:categories,id'],
+        'description' =&gt; ['nullable', 'string', 'max:2000'],
+        'is_active' =&gt; ['nullable', 'boolean'],
     ]);
 
-    $validated[&#x27;user_id&#x27;] = auth()-&gt;id();
+    $validated['user_id'] = auth()-&gt;id();
 
     Product::create($validated);
 
     return redirect()
-        -&gt;route(&#x27;shop.index&#x27;)
-        -&gt;with(&#x27;success&#x27;, &#x27;Товар успішно створено!&#x27;);
+        -&gt;route('shop.index')
+        -&gt;with('success', 'Товар успішно створено!');
 }</pre>
 <p><strong>Після рефакторингу (колоквіум):</strong></p>
-<div class="code-title">Після: app/Http/Controllers/Web/ProductController.php (store/update)</div><pre class="code">&lt;?php
+<div class="code-title">Після: app/Http/Controllers/Web/ProductController.php (store/update/destroy)</div><pre class="code">&lt;?php
 
 declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Http\Controllers\Controller;
-use App\Models\Category;
-use App\Models\Product;
-use Illuminate\Http\RedirectResponse;
 use App\DTOs\ProductDTO;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
+use App\Models\Category;
+use App\Models\Product;
 use App\Services\ProductService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**
@@ -86,32 +95,31 @@ use Illuminate\View\View;
  */
 class ProductController extends Controller
 {
-    public function __construct(private readonly ProductService $productService)
-    {
-    }
+    public function __construct(private readonly ProductService $productService) {}
+
     public function index(): View
     {
-        // Жадібне завантаження зв&#x27;язку 1:M, реалізованого в лаб. 6.
+        // Жадібне завантаження зв'язку 1:M, реалізованого в лаб. 6.
         $products = Product::query()
-            -&gt;with([&#x27;category:id,name&#x27;, &#x27;reviews:id,product_id,rating,text&#x27;])
-            -&gt;orderBy(&#x27;id&#x27;, &#x27;desc&#x27;)
+            -&gt;with(['category:id,name', 'reviews:id,product_id,rating,text'])
+            -&gt;orderBy('id', 'desc')
             -&gt;paginate(10);
 
-        return view(&#x27;shop.index&#x27;, [&#x27;products&#x27; =&gt; $products]);
+        return view('shop.index', ['products' =&gt; $products]);
     }
 
     public function show(Product $product): View
     {
-        $product-&gt;load([&#x27;category:id,name&#x27;, &#x27;reviews.customer.user:id,name&#x27;]);
+        $product-&gt;load(['category:id,name', 'reviews.customer.user:id,name']);
 
-        return view(&#x27;shop.show&#x27;, [&#x27;product&#x27; =&gt; $product]);
+        return view('shop.show', ['product' =&gt; $product]);
     }
 
     public function create(): View
     {
-        $categories = Category::query()-&gt;orderBy(&#x27;name&#x27;)-&gt;get();
+        $categories = Category::query()-&gt;orderBy('name')-&gt;get();
 
-        return view(&#x27;shop.create&#x27;, [&#x27;categories&#x27; =&gt; $categories]);
+        return view('shop.create', ['categories' =&gt; $categories]);
     }
 
     public function store(StoreProductRequest $request): RedirectResponse
@@ -121,49 +129,50 @@ class ProductController extends Controller
         $this-&gt;productService-&gt;create($dto, auth()-&gt;id());
 
         return redirect()
-            -&gt;route(&#x27;shop.index&#x27;)
-            -&gt;with(&#x27;success&#x27;, &#x27;Товар успішно створено!&#x27;);
+            -&gt;route('shop.index')
+            -&gt;with('success', 'Товар успішно створено!');
     }
 
     public function edit(Product $product): View
     {
         // Політика: редагувати дозволено лише власнику запису (інакше — 403).
-        $this-&gt;authorize(&#x27;update&#x27;, $product);
+        $this-&gt;authorize('update', $product);
 
-        $categories = Category::query()-&gt;orderBy(&#x27;name&#x27;)-&gt;get();
+        $categories = Category::query()-&gt;orderBy('name')-&gt;get();
 
-        return view(&#x27;shop.edit&#x27;, [&#x27;product&#x27; =&gt; $product, &#x27;categories&#x27; =&gt; $categories]);
+        return view('shop.edit', ['product' =&gt; $product, 'categories' =&gt; $categories]);
     }
 
     public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
-        $this-&gt;authorize(&#x27;update&#x27;, $product);
+        $this-&gt;authorize('update', $product);
 
         $dto = ProductDTO::fromArray($request-&gt;validated());
 
         $this-&gt;productService-&gt;update($product, $dto);
 
         return redirect()
-            -&gt;route(&#x27;shop.index&#x27;)
-            -&gt;with(&#x27;success&#x27;, &#x27;Товар успішно оновлено!&#x27;);
+            -&gt;route('shop.index')
+            -&gt;with('success', 'Товар успішно оновлено!');
     }
 
     public function destroy(Product $product): RedirectResponse
     {
-        $this-&gt;authorize(&#x27;delete&#x27;, $product);
+        $this-&gt;authorize('delete', $product);
 
         $product-&gt;delete();
 
         return redirect()
-            -&gt;route(&#x27;shop.index&#x27;)
-            -&gt;with(&#x27;success&#x27;, &#x27;Товар успішно видалено!&#x27;);
+            -&gt;route('shop.index')
+            -&gt;with('success', 'Товар успішно видалено!');
     }
 }
 </pre>
-<p>Обсяг методу store скоротився з ~20 рядків (валідація + створення + редирект) до 6 рядків. Валідація перенесена у FormRequest, створення — у ProductService, перетворення — у ProductDTO.</p>
+<p>У «до»-версії метод <code>store</code> поєднував три відповідальності: валідацію, масове створення (Mass Assignment) та побудову відповіді-редиректа — займало понад 20 рядків і робило контролер відповідальним за бізнес-правила. Після рефакторингу метод скоротився до 6 рядків (DTO + Service + redirect), а validation, creation та policy винесені в окремі класи.</p>
 
 <h3>Питання 2. Захист від масового призначення та приведення типів</h3>
-<p>Ризик Mass Assignment: якщо передати в Model::create() масив з довільними ключами (наприклад, is_admin=true), Laravel запише їх у БД, якщо вони не захищені. Властивість $fillable визначає білий список полів, які дозволено масово присвоювати. Масив/метод $casts перетворює типи при читанні/записі (decimal→float, boolean, date), запобігаючи помилкам типів.</p>
+<p>Ризик Mass Assignment: коли в <code>Model::create($array)</code> передається довільний масив, Laravel записує в таблицю всі ключі, присутні в <code>$fillable</code>. Якщо список відкритий (не заданий), зловмисник може передати призначення <code>is_admin</code> та інші службові поля.</p>
+<p>Властивість <code>$fillable</code> визначає білий список полів, що дозволені для масового призначення; масив або метод <code>$casts</code> перетворює типи при читанні/записі (decimal→float, boolean, integer), що запобігає помилкам типів.</p>
 <p><strong>Модель Product:</strong></p>
 <div class="code-title">app/Models/Product.php ($fillable, $casts)</div><pre class="code">&lt;?php
 
@@ -184,24 +193,24 @@ class Product extends Model
     use HasFactory;
 
     protected $fillable = [
-        &#x27;category_id&#x27;,
-        &#x27;user_id&#x27;,
-        &#x27;sku&#x27;,
-        &#x27;name&#x27;,
-        &#x27;description&#x27;,
-        &#x27;price&#x27;,
-        &#x27;stock_qty&#x27;,
-        &#x27;is_active&#x27;,
+        'category_id',
+        'user_id',
+        'sku',
+        'name',
+        'description',
+        'price',
+        'stock_qty',
+        'is_active',
     ];
 
     protected $casts = [
-        &#x27;price&#x27; =&gt; &#x27;float&#x27;,
-        &#x27;stock_qty&#x27; =&gt; &#x27;integer&#x27;,
-        &#x27;is_active&#x27; =&gt; &#x27;boolean&#x27;,
+        'price' =&gt; 'float',
+        'stock_qty' =&gt; 'integer',
+        'is_active' =&gt; 'boolean',
     ];
 
     /**
-     * Зв&#x27;язок Many-to-One — товар належить конкретній категорії.
+     * Зв'язок Many-to-One — товар належить конкретній категорії.
      */
     public function category(): BelongsTo
     {
@@ -214,11 +223,11 @@ class Product extends Model
     }
 
     /**
-     * Зв&#x27;язок Many-to-One — товар має власника-користувача (лабораторна №8).
+     * Зв'язок Many-to-One — товар має власника-користувача (лабораторна №8).
      */
     public function owner(): BelongsTo
     {
-        return $this-&gt;belongsTo(User::class, &#x27;user_id&#x27;);
+        return $this-&gt;belongsTo(User::class, 'user_id');
     }
 
     public function cartItems(): HasMany
@@ -250,24 +259,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Профіль покупця. Зв&#x27;язок 1:1 з User.
+ * Профіль покупця. Зв'язок 1:1 з User.
  */
 class Customer extends Model
 {
     use HasFactory;
 
     protected $fillable = [
-        &#x27;user_id&#x27;,
-        &#x27;phone&#x27;,
-        &#x27;address&#x27;,
-        &#x27;bonus_points&#x27;,
-        &#x27;loyalty_level&#x27;,
-        &#x27;newsletter_opt_in&#x27;,
+        'user_id',
+        'phone',
+        'address',
+        'bonus_points',
+        'loyalty_level',
+        'newsletter_opt_in',
     ];
 
     protected $casts = [
-        &#x27;bonus_points&#x27; =&gt; &#x27;integer&#x27;,
-        &#x27;newsletter_opt_in&#x27; =&gt; &#x27;boolean&#x27;,
+        'bonus_points' =&gt; 'integer',
+        'newsletter_opt_in' =&gt; 'boolean',
     ];
 
     public function user(): BelongsTo
@@ -293,7 +302,8 @@ class Customer extends Model
 </pre>
 
 <h3>Питання 3. Наскрізне тестування єдності бізнес-логіки Web + API</h3>
-<p>Автоматизовані тести доводять, що вебформа та REST API використовують один сервісний шар і формують ідентичний стан у БД. Тест створює товар через обидва канали і перевіряє наявність у БД.</p>
+<p>Ціль — довести, що вебформа та REST API викликають <strong>один і той самий</strong> сервісний шар і формують <strong>ідентичний стан</strong> у базі даних. Реальна реалізація колоквіуму: <code>Api.ProductApiController</code> тепер використовує той самий <code>ProductService</code>, що й веб-контролер, а самі запити проходять через <code>StoreProductRequest</code> / <code>UpdateProductRequest</code> та <code>ProductDTO</code>.</p>
+<p>Фрагмент тесту (<code>tests/Feature/ProductWebAndApiConsistencyTest.php</code>):</p>
 <div class="code-title">tests/Feature/ProductWebAndApiConsistencyTest.php</div><pre class="code">&lt;?php
 
 declare(strict_types=1);
@@ -301,107 +311,207 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Product;
 use App\Models\User;
+use App\Services\ProductService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Mockery\MockInterface;
 use Tests\TestCase;
 
 class ProductWebAndApiConsistencyTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_web_and_api_create_same_product_state(): void
+    /**
+     * Доводить, що вебформа та REST API викликають один і той самий
+     * ProductService::create() і з однакового payload формують ідентичний
+     * стан у БД (відрізняється лише унікальний SKU).
+     */
+    public function test_web_and_api_share_service_and_persist_identical_state(): void
     {
         $user = User::factory()-&gt;create();
         $category = Category::factory()-&gt;create();
 
-        // Web channel
+        // Частковий мок: фіксуємо два виклики сервісу, але виконуємо реальний код.
+        $this-&gt;partialMock(ProductService::class, function (MockInterface $mock): void {
+            $mock-&gt;shouldReceive('create')-&gt;twice()-&gt;passthru();
+        });
+
+        $payload = [
+            'name' =&gt; 'Спільний товар',
+            'price' =&gt; 199.90,
+            'stock_qty' =&gt; 12,
+            'category_id' =&gt; $category-&gt;id,
+            'description' =&gt; 'Однакові бізнес-дані для Web та API',
+            'is_active' =&gt; true,
+        ];
+
+        // Канал 1 — Blade-форма (POST /shop).
         $this-&gt;actingAs($user)
-            -&gt;post(route(&#x27;shop.store&#x27;), [
-                &#x27;name&#x27; =&gt; &#x27;Web Product&#x27;,
-                &#x27;sku&#x27; =&gt; &#x27;WEB-001&#x27;,
-                &#x27;price&#x27; =&gt; 10.5,
-                &#x27;stock_qty&#x27; =&gt; 5,
-                &#x27;category_id&#x27; =&gt; $category-&gt;id,
-            ])
-            -&gt;assertRedirect(route(&#x27;shop.index&#x27;));
+            -&gt;post(route('shop.store'), [...$payload, 'sku' =&gt; 'WEB-001'])
+            -&gt;assertRedirect(route('shop.index'));
 
-        // API channel
+        // Канал 2 — REST API (POST /api/v1/products).
         Sanctum::actingAs($user);
-        $this-&gt;postJson(&#x27;/api/v1/products&#x27;, [
-            &#x27;name&#x27; =&gt; &#x27;Api Product&#x27;,
-            &#x27;sku&#x27; =&gt; &#x27;API-001&#x27;,
-            &#x27;price&#x27; =&gt; 20.5,
-            &#x27;stock_qty&#x27; =&gt; 7,
-            &#x27;category_id&#x27; =&gt; $category-&gt;id,
-        ])-&gt;assertStatus(201);
+        $this-&gt;postJson('/api/v1/products', [...$payload, 'sku' =&gt; 'API-001'])
+            -&gt;assertCreated()
+            -&gt;assertJsonPath('data.sku', 'API-001');
 
-        $this-&gt;assertDatabaseHas(&#x27;products&#x27;, [&#x27;sku&#x27; =&gt; &#x27;WEB-001&#x27;, &#x27;name&#x27; =&gt; &#x27;Web Product&#x27;]);
-        $this-&gt;assertDatabaseHas(&#x27;products&#x27;, [&#x27;sku&#x27; =&gt; &#x27;API-001&#x27;, &#x27;name&#x27; =&gt; &#x27;Api Product&#x27;]);
-        $this-&gt;assertSame(2, \App\Models\Product::count());
+        $web = Product::query()-&gt;where('sku', 'WEB-001')-&gt;firstOrFail();
+        $api = Product::query()-&gt;where('sku', 'API-001')-&gt;firstOrFail();
+
+        foreach (['name', 'price', 'stock_qty', 'category_id', 'description', 'is_active', 'user_id'] as $field) {
+            $this-&gt;assertSame(
+                $web-&gt;{$field},
+                $api-&gt;{$field},
+                "Поле {$field} має бути ідентичним для Web та API."
+            );
+        }
+
+        $this-&gt;assertSame($user-&gt;id, $web-&gt;user_id);
+        $this-&gt;assertSame(2, Product::count());
     }
 }
 </pre>
 
 <h3>Питання 4. Серверний рендеринг (SSR) та захист HTML-форм</h3>
-<p>Blade-рушій захищає від XSS через екранування { } (htmlspecialchars) і від CSRF через директиву @csrf (генерує приховане поле _token). Підміна методу @method('PUT') використовується, бо HTML-форми підтримують лише GET/POST — Laravel читає _method і маршрутизує як PUT/PATCH/DELETE.</p>
-<p><strong>Форма створення (create.blade.php):</strong></p>
-<div class="code-title">resources/views/shop/create.blade.php</div><pre class="code">@extends(&#x27;layouts.app&#x27;)
+<p>Blade-рушій забезпечує серверний рендеринг (SSR) та захист від XSS через автоматичне екранування (<code>{{ }}</code> використовує <code>htmlspecialchars</code>). Захист від CSRF надає директива <code>@csrf</code>, яка генерує приховане поле токена; підміна HTTP-методу через <code>@method('PUT')</code> дозволяє використовувати HTML-форму з методом POST для маршрутів PUT/PATCH/DELETE (Laravel читає поле <code>_method</code> і маршрутизує запит).</p>
+<p><strong>Форма створення (resources/views/shop/create.blade.php):</strong></p>
+<div class="code-title">resources/views/shop/create.blade.php</div><pre class="code">@extends('layouts.app')
 
-@section(&#x27;title&#x27;, &#x27;Додати товар&#x27;)
+@section('title', 'Додати товар')
 
-@section(&#x27;content&#x27;)
-    &lt;div class=&quot;card shadow-sm&quot;&gt;
-        &lt;div class=&quot;card-header bg-white&quot;&gt;
-            &lt;h2 class=&quot;h4 mb-0&quot;&gt;Створення нового товару&lt;/h2&gt;
+@section('content')
+    &lt;div class="card shadow-sm"&gt;
+        &lt;div class="card-header bg-white"&gt;
+            &lt;h2 class="h4 mb-0"&gt;Створення нового товару&lt;/h2&gt;
         &lt;/div&gt;
-        &lt;div class=&quot;card-body&quot;&gt;
+        &lt;div class="card-body"&gt;
             @if ($errors-&gt;any())
-                &lt;div class=&quot;alert alert-danger&quot;&gt;Виправте помилки у формі нижче.&lt;/div&gt;
+                &lt;div class="alert alert-danger"&gt;Виправте помилки у формі нижче.&lt;/div&gt;
             @endif
 
-            &lt;form action=&quot;{{ route(&#x27;shop.store&#x27;) }}&quot; method=&quot;POST&quot;&gt;
+            &lt;form action="{{ route('shop.store') }}" method="POST"&gt;
                 @csrf
-                &lt;x-form.input name=&quot;name&quot; label=&quot;Назва товару&quot; required/&gt;
-                &lt;x-form.input name=&quot;sku&quot; label=&quot;Артикул / Код (SKU)&quot; required/&gt;
-                &lt;x-form.input name=&quot;price&quot; label=&quot;Ціна, грн&quot; type=&quot;number&quot; step=&quot;0.01&quot;/&gt;
-                &lt;x-form.input name=&quot;stock_qty&quot; label=&quot;Залишок, шт.&quot; type=&quot;number&quot;/&gt;
+                &lt;x-form.input name="name" label="Назва товару" required/&gt;
+                &lt;x-form.input name="sku" label="Артикул / Код (SKU)" required/&gt;
+                &lt;x-form.input name="price" label="Ціна, грн" type="number" step="0.01"/&gt;
+                &lt;x-form.input name="stock_qty" label="Залишок, шт." type="number"/&gt;
 
-                &lt;!-- Вибір категорії: зв&#x27;язок 1:M --&gt;
-                &lt;div class=&quot;mb-3&quot;&gt;
-                    &lt;label for=&quot;category_id&quot; class=&quot;form-label&quot;&gt;Категорія&lt;/label&gt;
-                    &lt;select name=&quot;category_id
-<p><strong>Форма редагування (edit.blade.php):</strong></p>
-<div class="code-title">resources/views/shop/edit.blade.php</div><pre class="code">@extends(&#x27;layouts.app&#x27;)
+                &lt;!-- Вибір категорії: зв'язок 1:M --&gt;
+                &lt;div class="mb-3"&gt;
+                    &lt;label for="category_id" class="form-label"&gt;Категорія&lt;/label&gt;
+                    &lt;select name="category_id" id="category_id"
+                            class="form-select @error('category_id') is-invalid @enderror"&gt;
+                        &lt;option value=""&gt;-- Оберіть категорію --&lt;/option&gt;
+                        @foreach ($categories as $category)
+                            &lt;option value="{{ $category-&gt;id }}" {{ old('category_id') == $category-&gt;id ? 'selected' : '' }}&gt;
+                                {{ $category-&gt;name }}
+                            &lt;/option&gt;
+                        @endforeach
+                    &lt;/select&gt;
+                    @error('category_id')
+                        &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                    @enderror
+                &lt;/div&gt;
 
-@section(&#x27;title&#x27;, &#x27;Редагувати товар&#x27;)
+                &lt;div class="mb-3"&gt;
+                    &lt;label for="description" class="form-label"&gt;Опис&lt;/label&gt;
+                    &lt;textarea name="description" id="description" rows="3"
+                              class="form-control @error('description') is-invalid @enderror"&gt;{{ old('description') }}&lt;/textarea&gt;
+                    @error('description')
+                        &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                    @enderror
+                &lt;/div&gt;
 
-@section(&#x27;content&#x27;)
-    &lt;div class=&quot;card shadow-sm&quot;&gt;
-        &lt;div class=&quot;card-header bg-white&quot;&gt;
-            &lt;h2 class=&quot;h4 mb-0&quot;&gt;Редагування товару #{{ $product-&gt;id }}&lt;/h2&gt;
+                &lt;div class="form-check mb-3"&gt;
+                    &lt;input class="form-check-input" type="checkbox" name="is_active" id="is_active" value="1"
+                           {{ old('is_active', true) ? 'checked' : '' }}&gt;
+                    &lt;label class="form-check-label" for="is_active"&gt;Товар активний (відображається у каталозі)&lt;/label&gt;
+                &lt;/div&gt;
+
+                &lt;button type="submit" class="btn btn-success mt-3"&gt;Зберегти&lt;/button&gt;
+                &lt;a href="{{ route('shop.index') }}" class="btn btn-secondary mt-3"&gt;Скасувати&lt;/a&gt;
+            &lt;/form&gt;
         &lt;/div&gt;
-        &lt;div class=&quot;card-body&quot;&gt;
+    &lt;/div&gt;
+@endsection
+</pre>
+<p><strong>Форма редагування (resources/views/shop/edit.blade.php):</strong></p>
+<div class="code-title">resources/views/shop/edit.blade.php</div><pre class="code">@extends('layouts.app')
+
+@section('title', 'Редагувати товар')
+
+@section('content')
+    &lt;div class="card shadow-sm"&gt;
+        &lt;div class="card-header bg-white"&gt;
+            &lt;h2 class="h4 mb-0"&gt;Редагування товару #{{ $product-&gt;id }}&lt;/h2&gt;
+        &lt;/div&gt;
+        &lt;div class="card-body"&gt;
             @if ($errors-&gt;any())
-                &lt;div class=&quot;alert alert-danger&quot;&gt;Виправте помилки у формі нижче.&lt;/div&gt;
+                &lt;div class="alert alert-danger"&gt;Виправте помилки у формі нижче.&lt;/div&gt;
             @endif
 
-            &lt;form action=&quot;{{ route(&#x27;shop.update&#x27;, $product-&gt;id) }}&quot; method=&quot;POST&quot;&gt;
+            &lt;form action="{{ route('shop.update', $product-&gt;id) }}" method="POST"&gt;
                 @csrf
-                @method(&#x27;PUT&#x27;)
-                &lt;x-form.input name=&quot;name&quot; label=&quot;Назва товару&quot; :value=&quot;$product-&gt;name&quot; required/&gt;
-                &lt;x-form.input name=&quot;sku&quot; label=&quot;Артикул / Код (SKU)&quot; :value=&quot;$product-&gt;sku&quot; required/&gt;
-                &lt;x-form.input name=&quot;price&quot; label=&quot;Ціна, грн&quot; type=&quot;number&quot; step=&quot;0.01&quot; :value=&quot;$product-&gt;price&quot;/&gt;
-                &lt;x-form.input name=&quot;stock_qty&quot; label=&quot;Залишок, шт.&quot; type=&quot;number&quot; :value=&quot;$product-&gt;stock_qty&quot;/&gt;
+                @method('PUT')
+                &lt;x-form.input name="name" label="Назва товару" :value="$product-&gt;name" required/&gt;
+                &lt;x-form.input name="sku" label="Артикул / Код (SKU)" :value="$product-&gt;sku" required/&gt;
+                &lt;x-form.input name="price" label="Ціна, грн" type="number" step="0.01" :value="$product-&gt;price"/&gt;
+                &lt;x-form.input name="stock_qty" label="Залишок, шт." type="number" :value="$product-&gt;stock_qty"/&gt;
 
                 &lt;!-- Вибір категорії 1:M --&gt;
+                &lt;div class="mb-3"&gt;
+                    &lt;label for="category_id" class="form-label"&gt;Категорія&lt;/label&gt;
+                    &lt;select name="category_id" id="category_id"
+                            class="form-select @error('category_id') is-invalid @enderror"&gt;
+                        &lt;option value=""&gt;-- Оберіть категорію --&lt;/option&gt;
+                        @foreach ($categories as $category)
+                            &lt;option value="{{ $category-&gt;id }}"
+                                    {{ old('category_id', $product-&gt;category_id) == $category-&gt;id ? 'selected' : '' }}&gt;
+                                {{ $category-&gt;name }}
+                            &lt;/option&gt;
+                        @endforeach
+                    &lt;/select&gt;
+                    @error('category_id')
+                        &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                    @enderror
+                &lt;/div&gt;
 
+                &lt;div class="mb-3"&gt;
+                    &lt;label for="description" class="form-label"&gt;Опис&lt;/label&gt;
+                    &lt;textarea name="description" id="description" rows="3"
+                              class="form-control @error('description') is-invalid @enderror"&gt;{{ old('description', $product-&gt;description) }}&lt;/textarea&gt;
+                    @error('description')
+                        &lt;div class="invalid-feedback"&gt;{{ $message }}&lt;/div&gt;
+                    @enderror
+                &lt;/div&gt;
+
+                &lt;div class="form-check mb-3"&gt;
+                    &lt;input class="form-check-input" type="checkbox" name="is_active" id="is_active" value="1"
+                           {{ old('is_active', $product-&gt;is_active) ? 'checked' : '' }}&gt;
+                    &lt;label class="form-check-label" for="is_active"&gt;Товар активний&lt;/label&gt;
+                &lt;/div&gt;
+
+                &lt;button type="submit" class="btn btn-primary mt-3"&gt;Оновити&lt;/button&gt;
+                &lt;a href="{{ route('shop.index') }}" class="btn btn-secondary mt-3"&gt;Скасувати&lt;/a&gt;
+            &lt;/form&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+@endsection
+</pre>
 
 <h2>3. Візуальний архітектурний аудит (UML-діаграма класів)</h2>
-<p>Процедура: composer require andyabih/laravel-to-uml --dev; php artisan vendor:publish --provider="Andyabih\LaravelToUML\LaravelToUMLServiceProvider"; APP_ENV=local, APP_DEBUG=true; php artisan optimize:clear; php artisan serve; відкрити http://127.0.0.1:8000/uml; експортувати зображення.</p>
-<p>Рис. 1 — UML-діаграма класів інформаційної системи «Супермаркет».</p>
+<p>Процедура генерації діаграми: <code>composer require andyabih/laravel-to-uml --dev</code>; <code>php artisan vendor:publish --provider="Andyabih\LaravelToUML\LaravelToUMLServiceProvider"</code>; <code>APP_ENV=local</code>, <code>APP_DEBUG=true</code>; <code>php artisan optimize:clear</code>; <code>php artisan serve</code>; відкрити <code>http://127.0.0.1:8000/uml</code>; експортувати зображення.</p>
+<p>Рис. 1 — UML-діаграма класів інформаційної системи «Супермаркет» (Product vertical slice, нормалізований вивід рушія <code>nomnoml</code>).</p>
 <img src="uml-diagram.png" alt="UML diagram">
-<p>Аналіз графа залежностей: ланцюжок Controller → FormRequest / Service → Model простежується (ProductController → StoreProductRequest → ProductService → Product). Інтерфейси (ExportableInterface) та трейти (JsonExportTrait) реалізовано в моделях. Прямі звернення контролерів до моделей в обхід сервісного шару виявлено у початковій версії (лаб. 5) і усунуто рефакторингом.</p>
+<p>Аналіз текстового графа залежностей: ланцюжок <code>Controller → FormRequest → Service → Model</code> простежується, а для API та Web використовується одна спільна ланцюжина (<code>Api.ProductApiController → StoreProductRequest → ProductDTO → ProductService → Product</code>).</p>
+<div class="code-title">Текстовий граф залежностей (Product vertical slice)</div><pre class="code">Web.ProductController -&gt; StoreProductRequest -&gt; ProductService -&gt; Product
+Api.ProductApiController -&gt; StoreProductRequest -&gt; ProductDTO -&gt; ProductService -&gt; Product
+ProductService -&gt; ProductDTO -&gt; Product
+ProductPolicy -&gt; User
+ProductPolicy -&gt; Product</pre>
 
 <h2>4. Аудит системи маршрутизації та оптимізації кешування</h2>
 <h3>4.1. Лістинг routes/web.php</h3>
@@ -415,6 +525,7 @@ use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SystemController;
 use App\Http\Controllers\Web\CategoryController as WebCategoryController;
 use App\Http\Controllers\Web\CustomerController as WebCustomerController;
 use App\Http\Controllers\Web\DiscountController as WebDiscountController;
@@ -424,65 +535,55 @@ use App\Http\Controllers\Web\ReviewController as WebReviewController;
 use App\Http\Controllers\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get(&#x27;/health&#x27;, fn () =&gt; response()-&gt;json([
-    &#x27;status&#x27; =&gt; &#x27;OK&#x27;,
-    &#x27;service&#x27; =&gt; &#x27;supermarket-api&#x27;,
-    &#x27;timestamp&#x27; =&gt; now()-&gt;toIso8601String(),
-]));
-
-Route::get(&#x27;/system-info&#x27;, fn () =&gt; response()-&gt;json([
-    &#x27;app&#x27; =&gt; config(&#x27;app.name&#x27;),
-    &#x27;laravel&#x27; =&gt; app()-&gt;version(),
-    &#x27;php&#x27; =&gt; PHP_VERSION,
-    &#x27;environment&#x27; =&gt; app()-&gt;environment(),
-]));
+Route::get('/health', [SystemController::class, 'health']);
+Route::get('/system-info', [SystemController::class, 'info']);
 
 /*
 |--------------------------------------------------------------------------
 | Каталог товарів (1:M — Product belongsTo Category)
 |--------------------------------------------------------------------------
 */
-Route::prefix(&#x27;products&#x27;)-&gt;name(&#x27;products.&#x27;)-&gt;group(function () {
-    Route::get(&#x27;/&#x27;, [ProductController::class, &#x27;index&#x27;])-&gt;name(&#x27;index&#x27;);
-    Route::post(&#x27;/&#x27;, [ProductController::class, &#x27;store&#x27;])
-        -&gt;middleware([&#x27;product.access&#x27;, &#x27;auth:sanctum&#x27;])
-        -&gt;name(&#x27;store&#x27;);
-    Route::get(&#x27;/{product}&#x27;, [ProductController::class, &#x27;show&#x27;])-&gt;name(&#x27;show&#x27;);
-    Route::put(&#x27;/{product}&#x27;, [ProductController::class, &#x27;update&#x27;])
-        -&gt;middleware([&#x27;product.access&#x27;, &#x27;auth:sanctum&#x27;])
-        -&gt;name(&#x27;update&#x27;);
-    Route::delete(&#x27;/{product}&#x27;, [ProductController::class, &#x27;destroy&#x27;])
-        -&gt;middleware([&#x27;product.access&#x27;, &#x27;auth:sanctum&#x27;])
-        -&gt;name(&#x27;destroy&#x27;);
+Route::prefix('products')-&gt;name('products.')-&gt;group(function () {
+    Route::get('/', [ProductController::class, 'index'])-&gt;name('index');
+    Route::post('/', [ProductController::class, 'store'])
+        -&gt;middleware(['product.access', 'auth:sanctum'])
+        -&gt;name('store');
+    Route::get('/{product}', [ProductController::class, 'show'])-&gt;name('show');
+    Route::put('/{product}', [ProductController::class, 'update'])
+        -&gt;middleware(['product.access', 'auth:sanctum'])
+        -&gt;name('update');
+    Route::delete('/{product}', [ProductController::class, 'destroy'])
+        -&gt;middleware(['product.access', 'auth:sanctum'])
+        -&gt;name('destroy');
 });
 
 // Дубль каталогу з назвою, яку використовує методичка лабораторної №6.
-Route::get(&#x27;/catalog&#x27;, [ProductController::class, &#x27;index&#x27;])-&gt;name(&#x27;catalog.index&#x27;);
-Route::post(&#x27;/catalog&#x27;, [ProductController::class, &#x27;store&#x27;])
-    -&gt;middleware([&#x27;product.access&#x27;, &#x27;auth:sanctum&#x27;])
-    -&gt;name(&#x27;catalog.store&#x27;);
-Route::get(&#x27;/catalog/{product}&#x27;, [ProductController::class, &#x27;show&#x27;])-&gt;name(&#x27;catalog.show&#x27;);
+Route::get('/catalog', [ProductController::class, 'index'])-&gt;name('catalog.index');
+Route::post('/catalog', [ProductController::class, 'store'])
+    -&gt;middleware(['product.access', 'auth:sanctum'])
+    -&gt;name('catalog.store');
+Route::get('/catalog/{product}', [ProductController::class, 'show'])-&gt;name('catalog.show');
 
-Route::apiResource(&#x27;categories&#x27;, CategoryController::class)
-    -&gt;only([&#x27;index&#x27;, &#x27;show&#x27;, &#x27;store&#x27;]);
+Route::apiResource('categories', CategoryController::class)
+    -&gt;only(['index', 'show', 'store']);
 
-Route::apiResource(&#x27;carts&#x27;, CartController::class)
-    -&gt;only([&#x27;index&#x27;, &#x27;show&#x27;, &#x27;store&#x27;]);
+Route::apiResource('carts', CartController::class)
+    -&gt;only(['index', 'show', 'store']);
 
-Route::post(&#x27;/carts/{cart}/items&#x27;, [CartController::class, &#x27;addItem&#x27;])-&gt;name(&#x27;carts.items.store&#x27;);
-Route::patch(&#x27;/carts/{cart}/items/{item}&#x27;, [CartController::class, &#x27;updateItem&#x27;])-&gt;name(&#x27;carts.items.update&#x27;);
-Route::delete(&#x27;/carts/{cart}/items/{item}&#x27;, [CartController::class, &#x27;destroyItem&#x27;])-&gt;name(&#x27;carts.items.destroy&#x27;);
+Route::post('/carts/{cart}/items', [CartController::class, 'addItem'])-&gt;name('carts.items.store');
+Route::patch('/carts/{cart}/items/{item}', [CartController::class, 'updateItem'])-&gt;name('carts.items.update');
+Route::delete('/carts/{cart}/items/{item}', [CartController::class, 'destroyItem'])-&gt;name('carts.items.destroy');
 
-Route::apiResource(&#x27;orders&#x27;, OrderController::class)
-    -&gt;only([&#x27;index&#x27;, &#x27;show&#x27;, &#x27;store&#x27;]);
-Route::put(&#x27;/orders/{order}/discounts&#x27;, [OrderController::class, &#x27;syncDiscounts&#x27;])-&gt;name(&#x27;orders.discounts.sync&#x27;);
-Route::patch(&#x27;/orders/{order}/status&#x27;, [OrderController::class, &#x27;updateStatus&#x27;])-&gt;name(&#x27;orders.status.update&#x27;);
+Route::apiResource('orders', OrderController::class)
+    -&gt;only(['index', 'show', 'store']);
+Route::put('/orders/{order}/discounts', [OrderController::class, 'syncDiscounts'])-&gt;name('orders.discounts.sync');
+Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus'])-&gt;name('orders.status.update');
 
-Route::apiResource(&#x27;reviews&#x27;, ReviewController::class)
-    -&gt;only([&#x27;index&#x27;, &#x27;store&#x27;]);
+Route::apiResource('reviews', ReviewController::class)
+    -&gt;only(['index', 'store']);
 
-Route::apiResource(&#x27;discounts&#x27;, DiscountController::class)
-    -&gt;only([&#x27;index&#x27;, &#x27;store&#x27;]);
+Route::apiResource('discounts', DiscountController::class)
+    -&gt;only(['index', 'store']);
 
 /*
 |--------------------------------------------------------------------------
@@ -495,7 +596,7 @@ Route::apiResource(&#x27;discounts&#x27;, DiscountController::class)
 |   /manage/orders   — 1:M (customer) та M:M (discount_order) через форми.
 */
 
-Route::view(&#x27;/&#x27;, &#x27;home&#x27;)-&gt;name(&#x27;home&#x27;);
+Route::view('/', 'home')-&gt;name('home');
 
 /*
 |--------------------------------------------------------------------------
@@ -503,16 +604,16 @@ Route::view(&#x27;/&#x27;, &#x27;home&#x27;)-&gt;name(&#x27;home&#x27;);
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(&#x27;guest&#x27;)-&gt;group(function (): void {
-    Route::get(&#x27;/login&#x27;, [WebAuthController::class, &#x27;showLoginForm&#x27;])-&gt;name(&#x27;login&#x27;);
-    Route::post(&#x27;/login&#x27;, [WebAuthController::class, &#x27;login&#x27;]);
-    Route::get(&#x27;/register&#x27;, [WebAuthController::class, &#x27;showRegisterForm&#x27;])-&gt;name(&#x27;register&#x27;);
-    Route::post(&#x27;/register&#x27;, [WebAuthController::class, &#x27;register&#x27;]);
+Route::middleware('guest')-&gt;group(function (): void {
+    Route::get('/login', [WebAuthController::class, 'showLoginForm'])-&gt;name('login');
+    Route::post('/login', [WebAuthController::class, 'login']);
+    Route::get('/register', [WebAuthController::class, 'showRegisterForm'])-&gt;name('register');
+    Route::post('/register', [WebAuthController::class, 'register']);
 });
 
-Route::post(&#x27;/logout&#x27;, [WebAuthController::class, &#x27;logout&#x27;])
-    -&gt;middleware(&#x27;auth&#x27;)
-    -&gt;name(&#x27;logout&#x27;);
+Route::post('/logout', [WebAuthController::class, 'logout'])
+    -&gt;middleware('auth')
+    -&gt;name('logout');
 
 /*
 |--------------------------------------------------------------------------
@@ -524,15 +625,15 @@ Route::post(&#x27;/logout&#x27;, [WebAuthController::class, &#x27;logout&#x27;])
 | перехоплюється публічним маршрутом show (GET /shop/{product}).
 */
 
-Route::middleware(&#x27;auth&#x27;)-&gt;group(function (): void {
-    Route::resource(&#x27;shop&#x27;, WebProductController::class)
-        -&gt;only([&#x27;create&#x27;, &#x27;store&#x27;, &#x27;edit&#x27;, &#x27;update&#x27;, &#x27;destroy&#x27;])
-        -&gt;parameters([&#x27;shop&#x27; =&gt; &#x27;product&#x27;]);
+Route::middleware('auth')-&gt;group(function (): void {
+    Route::resource('shop', WebProductController::class)
+        -&gt;only(['create', 'store', 'edit', 'update', 'destroy'])
+        -&gt;parameters(['shop' =&gt; 'product']);
 });
 
-Route::resource(&#x27;shop&#x27;, WebProductController::class)
-    -&gt;only([&#x27;index&#x27;, &#x27;show&#x27;])
-    -&gt;parameters([&#x27;shop&#x27; =&gt; &#x27;product&#x27;]);
+Route::resource('shop', WebProductController::class)
+    -&gt;only(['index', 'show'])
+    -&gt;parameters(['shop' =&gt; 'product']);
 
 /*
 |--------------------------------------------------------------------------
@@ -544,12 +645,12 @@ Route::resource(&#x27;shop&#x27;, WebProductController::class)
 | лишається на формі (див. @csrf у Blade-шаблонах).
 */
 
-Route::middleware(&#x27;auth&#x27;)-&gt;prefix(&#x27;manage&#x27;)-&gt;name(&#x27;manage.&#x27;)-&gt;group(function (): void {
-    Route::resource(&#x27;categories&#x27;, WebCategoryController::class)-&gt;except([&#x27;show&#x27;]);
-    Route::resource(&#x27;customers&#x27;, WebCustomerController::class)-&gt;except([&#x27;show&#x27;]);
-    Route::resource(&#x27;discounts&#x27;, WebDiscountController::class)-&gt;except([&#x27;show&#x27;]);
-    Route::resource(&#x27;orders&#x27;, WebOrderController::class);
-    Route::resource(&#x27;reviews&#x27;, WebReviewController::class)-&gt;except([&#x27;show&#x27;]);
+Route::middleware('auth')-&gt;prefix('manage')-&gt;name('manage.')-&gt;group(function (): void {
+    Route::resource('categories', WebCategoryController::class)-&gt;except(['show']);
+    Route::resource('customers', WebCustomerController::class)-&gt;except(['show']);
+    Route::resource('discounts', WebDiscountController::class)-&gt;except(['show']);
+    Route::resource('orders', WebOrderController::class);
+    Route::resource('reviews', WebReviewController::class)-&gt;except(['show']);
 });
 </pre>
 <h3>4.2. Лістинг routes/api.php</h3>
@@ -560,7 +661,6 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogApiController;
 use App\Http\Controllers\Api\ProductApiController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -572,42 +672,46 @@ use Illuminate\Support\Facades\Route;
 | авторизація на рівні моделі через ProductPolicy ($this-&gt;authorize).
 */
 
-Route::prefix(&#x27;v1&#x27;)-&gt;group(function (): void {
+Route::prefix('v1')-&gt;middleware('throttle:60,1')-&gt;group(function (): void {
     // Публічні маршрути автентифікації та читання.
-    Route::post(&#x27;/register&#x27;, [AuthController::class, &#x27;register&#x27;]);
-    Route::post(&#x27;/login&#x27;, [AuthController::class, &#x27;login&#x27;]);
-    Route::get(&#x27;/products&#x27;, [ProductApiController::class, &#x27;index&#x27;]);
-    Route::get(&#x27;/products/{product}&#x27;, [ProductApiController::class, &#x27;show&#x27;]);
-    Route::get(&#x27;/categories&#x27;, [CatalogApiController::class, &#x27;categories&#x27;]);
-    Route::get(&#x27;/discounts&#x27;, [CatalogApiController::class, &#x27;discounts&#x27;]);
-    Route::get(&#x27;/reviews&#x27;, [CatalogApiController::class, &#x27;reviews&#x27;]);
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/products', [ProductApiController::class, 'index']);
+    Route::get('/products/{product}', [ProductApiController::class, 'show']);
+    Route::get('/categories', [CatalogApiController::class, 'categories']);
+    Route::get('/discounts', [CatalogApiController::class, 'discounts']);
+    Route::get('/reviews', [CatalogApiController::class, 'reviews']);
 
     // Захищені маршрути (вимагають Bearer-токен Sanctum).
-    Route::middleware(&#x27;auth:sanctum&#x27;)-&gt;group(function (): void {
-        Route::post(&#x27;/logout&#x27;, [AuthController::class, &#x27;logout&#x27;]);
-        Route::post(&#x27;/products&#x27;, [ProductApiController::class, &#x27;store&#x27;]);
-        Route::put(&#x27;/products/{product}&#x27;, [ProductApiController::class, &#x27;update&#x27;]);
-        Route::delete(&#x27;/products/{product}&#x27;, [ProductApiController::class, &#x27;destroy&#x27;]);
+    Route::middleware('auth:sanctum')-&gt;group(function (): void {
+        Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/products', [ProductApiController::class, 'store']);
+        Route::put('/products/{product}', [ProductApiController::class, 'update']);
+        Route::delete('/products/{product}', [ProductApiController::class, 'destroy']);
     });
 
     // Поточний користувач за токеном (диагностичний ендпоінт з install:api).
-    Route::get(&#x27;/user&#x27;, function (Request $request) {
-        return $request-&gt;user();
-    })-&gt;middleware(&#x27;auth:sanctum&#x27;);
+    Route::get('/user', [AuthController::class, 'user'])-&gt;middleware('auth:sanctum');
 });
 </pre>
 <h3>4.3. Перелік активних маршрутів</h3>
-<p>Рис. 2 — Результат виконання команди php artisan route:list --except-vendor -v.</p>
-<img src="docs/audit/route-list.png" alt="route list">
+<p>Рис. 2 — Результат виконання команди <code>php artisan route:list --except-vendor -v</code> (частина 1 з 4).</p>
+<img src="docs/audit/route-list-1.png" alt="route list part 1">
+<p>Рис. 3 — Результат виконання команди <code>php artisan route:list --except-vendor -v</code> (частина 2 з 4).</p>
+<img src="docs/audit/route-list-2.png" alt="route list part 2">
+<p>Рис. 4 — Результат виконання команди <code>php artisan route:list --except-vendor -v</code> (частина 3 з 4).</p>
+<img src="docs/audit/route-list-3.png" alt="route list part 3">
+<p>Рис. 5 — Результат виконання команди <code>php artisan route:list --except-vendor -v</code> (частина 4 з 4).</p>
+<img src="docs/audit/route-list-4.png" alt="route list part 4">
 <h3>4.4. Перевірка кешування маршрутів</h3>
-<p>Рис. 3 — Routes cached successfully.</p>
+<p>Рис. 6 — Вивід команди <code>php artisan route:cache</code>.</p>
 <img src="docs/audit/route-cache.png" alt="route cache">
-<p>Рис. 4 — Route cache cleared.</p>
+<p>Рис. 7 — Вивід команди <code>php artisan route:clear</code>.</p>
 <img src="docs/audit/route-clear.png" alt="route clear">
-<p>Компіляція маршрутів у файл bootstrap/cache/routes-v7.php оптимізує обробку HTTP-запитів: Laravel не парсить маршрути з нуля при кожному запиті, а завантажує готовий масив. Анонімні функції (closures) перешкоджають кешуванню, бо не можуть бути серіалізовані — тому використовуються лише методи контролерів.</p>
+<p>Компіляція маршрутів у файл <code>bootstrap/cache/routes-v7.php</code> дозволяє Laravel завантажувати готову карту маршрутів замість повторного парсингу при кожному запиті. Анонімні функції (<code>Closure</code>) не серіалізуються в кеш і тому блокують кешування — у цьому проєкті усі маршрути використовують методи контролерів.</p>
 
 <h2>5. Загальні висновки</h2>
-<p>Впровадження Service Layer, DTO, FormRequest, JsonResource та Policies забезпечує SRP, захищає від Mass Assignment, дозволяє єдине тестування Web і API, а Blade забезпечує SSR з захистом від XSS/CSRF. Кешування маршрутів (route:cache) і eager loading (with()) оптимізують продуктивність.</p>
+<p>Впровадження Service Layer, DTO, FormRequest, JsonResource та Policies забезпечує принцип SRP, захищає від Mass Assignment, дозволяє одноразово тестувати бізнес-логіку Web і API та одночасно керувати доступом. Blade-рушій забезпечує SSR з захистом від XSS/CSRF, а механізми кешування маршрутів і eager loading оптимізують продуктивність вебзастосунку.</p>
 
 </body>
 </html>

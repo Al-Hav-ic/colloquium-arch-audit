@@ -1,0 +1,111 @@
+#background: #FFFFFF
+#stroke: #0F172A
+#fill: #DBEAFE
+#fillArrows: false
+#font: Arial
+#fontSize: 11
+#leading: 1.2
+#lineWidth: 1.4
+#padding: 6
+#spacing: 28
+#direction: down
+#edges: rounded
+#title: none
+#zoom: 1
+#acyclicer: greedy
+#ranker: longest-path
+
+[Web.ProductController|productService|index();show();create();store();edit();update();destroy()]
+[Api.ProductApiController|productService|index();show();store();update();destroy()]
+[WebAuthController||showLoginForm();login();showRegisterForm();register();logout()]
+[Api.AuthController||register();login();logout();user()]
+[Api.CatalogApiController||categories();discounts();reviews()]
+[ProductController (лаб. 5)||index();show();store();update();destroy()]
+[Web.CategoryController||index();create();store();edit();update();destroy()]
+[Web.CustomerController||index();create();store();edit();update();destroy()]
+[Web.DiscountController||index();create();store();edit();update();destroy()]
+[Web.OrderController||index();show();create();store();edit();update();destroy()]
+[Web.ReviewController||index();create();store();edit();update();destroy()]
+
+[ProductService||create();update()]
+[ProductDTO|name;sku;price;stockQty;categoryId;description;isActive|__construct();fromArray();toArray()]
+[StoreProductRequest||authorize();rules()]
+[UpdateProductRequest||authorize();rules()]
+[ProductResource||toArray()]
+[ProductPolicy||viewAny();view();create();update();delete()]
+
+[Product|fillable;casts|category();owner();reviews();cartItems();orderItems()]
+[Category|fillable;casts|products();parent();children()]
+[Customer|fillable;casts|user();orders();carts();reviews()]
+[Order|fillable;casts|customer();items();payment();discounts()]
+[OrderItem|fillable;casts|order();product();getSubtotal()]
+[Discount|fillable;casts|orders()]
+[Review|fillable;casts|product();customer()]
+[Cart|fillable;casts|customer();items()]
+[CartItem|fillable;casts|cart();product();getSubtotal()]
+[Payment|fillable;casts|order()]
+[User|fillable;hidden;casts|customer();isModerator()]
+
+[FormRequest (base)]
+[JsonResource (base)]
+[HasFactory (trait)]
+[Model (Eloquent)]
+
+[Web.ProductController]->[StoreProductRequest]
+[Web.ProductController]->[UpdateProductRequest]
+[Web.ProductController]->[ProductService]
+[Web.ProductController]->[Product]
+[Web.ProductController]->[Category]
+[Web.ProductController]->[ProductPolicy]
+
+[Api.ProductApiController]->[StoreProductRequest]
+[Api.ProductApiController]->[UpdateProductRequest]
+[Api.ProductApiController]->[ProductDTO]
+[Api.ProductApiController]->[ProductService]
+[Api.ProductApiController]->[ProductResource]
+[Api.ProductApiController]->[Product]
+[Api.ProductApiController]->[ProductPolicy]
+
+[ProductService]->[ProductDTO]
+[ProductService]->[Product]
+[ProductResource]->[Product]
+[ProductPolicy]->[User]
+[ProductPolicy]->[Product]
+
+[WebAuthController]->[User]
+[Api.AuthController]->[User]
+[Api.CatalogApiController]->[Category]
+[Api.CatalogApiController]->[Discount]
+[Api.CatalogApiController]->[Review]
+
+[ProductController (лаб. 5)]->[Product]
+[ProductController (лаб. 5)]->[Category]
+[Web.CategoryController]->[Category]
+[Web.CustomerController]->[Customer]
+[Web.CustomerController]->[User]
+[Web.DiscountController]->[Discount]
+[Web.OrderController]->[Order]
+[Web.OrderController]->[OrderItem]
+[Web.OrderController]->[Customer]
+[Web.OrderController]->[Discount]
+[Web.ReviewController]->[Review]
+
+[Product]->[Category]
+[Product]->[User]
+[Product]->[Review]
+[Product]->[CartItem]
+[Product]->[OrderItem]
+[Customer]->[User]
+[Customer]->[Order]
+[Customer]->[Cart]
+[Order]->[OrderItem]
+[Order]->[Payment]
+[Order]->[Discount]
+[Cart]->[CartItem]
+
+[StoreProductRequest]->[FormRequest (base)]
+[UpdateProductRequest]->[FormRequest (base)]
+[ProductResource]->[JsonResource (base)]
+[Product]->[HasFactory (trait)]
+[Product]->[Model (Eloquent)]
+[User]->[Model (Eloquent)]

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CatalogApiController;
 use App\Http\Controllers\Api\ProductApiController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -17,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 | авторизація на рівні моделі через ProductPolicy ($this->authorize).
 */
 
-Route::prefix('v1')->group(function (): void {
+Route::prefix('v1')->middleware('throttle:60,1')->group(function (): void {
     // Публічні маршрути автентифікації та читання.
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
@@ -36,7 +35,5 @@ Route::prefix('v1')->group(function (): void {
     });
 
     // Поточний користувач за токеном (диагностичний ендпоінт з install:api).
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    })->middleware('auth:sanctum');
+    Route::get('/user', [AuthController::class, 'user'])->middleware('auth:sanctum');
 });

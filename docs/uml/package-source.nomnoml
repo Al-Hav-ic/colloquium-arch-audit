@@ -1,0 +1,108 @@
+#background: #FFFFFF
+#stroke: #0F172A
+#arrowSize: 1
+#bendSize: 0.3
+#direction: down
+#gutter: 5
+#edgeMargin: 0
+#gravity: 1
+#edges: rounded
+#fill: #DBEAFE
+#fillArrows: 
+#font: Arial
+#fontSize: 12
+#leading: 1.25
+#lineWidth: 1.5
+#padding: 8
+#spacing: 30
+#title: none
+#zoom: 1
+#acyclicer: greedy
+#ranker: longest-path
+[ProductDTO|name;sku;price;stockQty;categoryId;description;isActive|__construct();fromArray();toArray()]
+[AuthController|register();login();logout();user()]
+[User]<-[AuthController]
+[CatalogApiController|categories();discounts();reviews()]
+[Category]<-[CatalogApiController]
+[Discount]<-[CatalogApiController]
+[Review]<-[CatalogApiController]
+[ProductApiController|productService|__construct();index();show();store();update();destroy()]
+[ProductDTO]<-[ProductApiController]
+[StoreProductRequest]<-[ProductApiController]
+[UpdateProductRequest]<-[ProductApiController]
+[ProductResource]<-[ProductApiController]
+[Product]<-[ProductApiController]
+[ProductService]<-[ProductApiController]
+[SystemController|health();info()]
+[WebAuthController|showLoginForm();login();showRegisterForm();register();logout()]
+[User]<-[WebAuthController]
+[CategoryController|index();create();store();edit();update();destroy()]
+[Category]<-[CategoryController]
+[CustomerController|index();create();store();edit();update();destroy()]
+[Customer]<-[CustomerController]
+[User]<-[CustomerController]
+[DiscountController|index();create();store();edit();update();destroy()]
+[Discount]<-[DiscountController]
+[OrderController|index();show();create();store();edit();update();destroy();recalculateTotals()]
+[Customer]<-[OrderController]
+[Discount]<-[OrderController]
+[Order]<-[OrderController]
+[OrderItem]<-[OrderController]
+[Product]<-[OrderController]
+[ProductController|productService|__construct();index();show();create();store();edit();update();destroy()]
+[ProductDTO]<-[ProductController]
+[StoreProductRequest]<-[ProductController]
+[UpdateProductRequest]<-[ProductController]
+[Category]<-[ProductController]
+[Product]<-[ProductController]
+[ProductService]<-[ProductController]
+[ReviewController|index();create();store();edit();update();destroy();ensureUniqueReview()]
+[Customer]<-[ReviewController]
+[Product]<-[ReviewController]
+[Review]<-[ReviewController]
+[StoreProductRequest|authorize();rules()]
+[UpdateProductRequest|authorize();rules()]
+[ProductResource|toArray()]
+[Cart|fillable|customer();items()]
+[Cart] belongsTo -> [Customer]
+[CartItem] <-  hasMany [Cart]
+[CartItem|fillable;casts|cart();product();getSubtotal()]
+[CartItem] belongsTo -> [Cart]
+[CartItem] belongsTo -> [Product]
+[Category|fillable;casts|products();parent();children()]
+[Product] <-  hasMany [Category]
+[self] <-  hasMany [Category]
+[Customer|fillable;casts|user();orders();carts();reviews()]
+[Customer] belongsTo -> [User]
+[Order] <-  hasMany [Customer]
+[Cart] <-  hasMany [Customer]
+[Review] <-  hasMany [Customer]
+[Discount|fillable;casts|orders();isValid()]
+[Discount] belongsToMany -> [Order)->withTimestamps(]
+[Order|fillable;casts|customer();items();payment();discounts()]
+[Order] belongsTo -> [Customer]
+[OrderItem] <-  hasMany [Order]
+[Payment] <-  hasOne [Order]
+[Order] belongsToMany -> [Discount)->withTimestamps(]
+[OrderItem|fillable;casts|order();product();getSubtotal()]
+[OrderItem] belongsTo -> [Order]
+[OrderItem] belongsTo -> [Product]
+[Payment|fillable;casts|order()]
+[Payment] belongsTo -> [Order]
+[Product|fillable;casts|category();reviews();owner();cartItems();orderItems();isAvailable()]
+[Product] belongsTo -> [Category]
+[Review] <-  hasMany [Product]
+[Product] belongsTo -> [User]
+[CartItem] <-  hasMany [Product]
+[OrderItem] <-  hasMany [Product]
+[Review|fillable;casts|product();customer()]
+[Review] belongsTo -> [Product]
+[Review] belongsTo -> [Customer]
+[User|fillable;hidden;accessToken|customer();isModerator()]
+[Customer] <-  hasOne [User]
+[ProductPolicy|viewAny();view();create();update();delete()]
+[Product]<-[ProductPolicy]
+[User]<-[ProductPolicy]
+[ProductService|create();update()]
+[ProductDTO]<-[ProductService]
+[Product]<-[ProductService]

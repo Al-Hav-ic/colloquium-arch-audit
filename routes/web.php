@@ -8,6 +8,7 @@ use App\Http\Controllers\DiscountController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SystemController;
 use App\Http\Controllers\Web\CategoryController as WebCategoryController;
 use App\Http\Controllers\Web\CustomerController as WebCustomerController;
 use App\Http\Controllers\Web\DiscountController as WebDiscountController;
@@ -17,18 +18,8 @@ use App\Http\Controllers\Web\ReviewController as WebReviewController;
 use App\Http\Controllers\WebAuthController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/health', fn () => response()->json([
-    'status' => 'OK',
-    'service' => 'supermarket-api',
-    'timestamp' => now()->toIso8601String(),
-]));
-
-Route::get('/system-info', fn () => response()->json([
-    'app' => config('app.name'),
-    'laravel' => app()->version(),
-    'php' => PHP_VERSION,
-    'environment' => app()->environment(),
-]));
+Route::get('/health', [SystemController::class, 'health']);
+Route::get('/system-info', [SystemController::class, 'info']);
 
 /*
 |--------------------------------------------------------------------------

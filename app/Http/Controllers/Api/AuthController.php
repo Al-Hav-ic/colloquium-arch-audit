@@ -139,4 +139,19 @@ class AuthController extends Controller
 
         return response()->json(['message' => 'Вихід виконано успішно.']);
     }
+
+    #[OA\Get(
+        path: '/user',
+        summary: 'Поточний користувач за Bearer-токеном',
+        security: [['bearerAuth' => []]],
+        tags: ['Auth'],
+        responses: [
+            new OA\Response(response: 200, description: 'Дані автентифікованого користувача'),
+            new OA\Response(response: 401, description: 'Неавторизований доступ (відсутній токен)'),
+        ]
+    )]
+    public function user(Request $request): JsonResponse
+    {
+        return response()->json($request->user());
+    }
 }

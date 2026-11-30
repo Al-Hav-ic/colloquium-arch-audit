@@ -18,8 +18,7 @@ final class ProductDTO
         public readonly int $categoryId,
         public readonly ?string $description = null,
         public readonly bool $isActive = true,
-    ) {
-    }
+    ) {}
 
     public static function fromArray(array $data): self
     {

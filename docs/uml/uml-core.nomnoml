@@ -1,0 +1,51 @@
+#background: #FFFFFF
+#stroke: #0F172A
+#fill: #DBEAFE
+#fillArrows: false
+#font: Arial
+#fontSize: 12
+#leading: 1.2
+#lineWidth: 1.4
+#padding: 7
+#spacing: 32
+#direction: down
+#edges: rounded
+#title: none
+#zoom: 2
+#acyclicer: greedy
+#ranker: longest-path
+
+[Web.ProductController|productService|index();show();store();update();destroy()]
+[Api.ProductApiController|productService|index();show();store();update();destroy()]
+[ProductService||create();update()]
+[ProductDTO|name;sku;price;stockQty;categoryId|fromArray();toArray()]
+[StoreProductRequest||authorize();rules()]
+[UpdateProductRequest||authorize();rules()]
+[ProductResource||toArray()]
+[ProductPolicy||viewAny();view();create();update();delete()]
+[Product|fillable;casts|category();owner();reviews()]
+[Category|fillable;casts|products()]
+[User|fillable;hidden|isModerator()]
+
+[Web.ProductController]->[StoreProductRequest]
+[Web.ProductController]->[UpdateProductRequest]
+[Web.ProductController]->[ProductService]
+[Web.ProductController]->[Product]
+[Web.ProductController]->[ProductPolicy]
+
+[Api.ProductApiController]->[StoreProductRequest]
+[Api.ProductApiController]->[UpdateProductRequest]
+[Api.ProductApiController]->[ProductDTO]
+[Api.ProductApiController]->[ProductService]
+[Api.ProductApiController]->[ProductResource]
+[Api.ProductApiController]->[Product]
+[Api.ProductApiController]->[ProductPolicy]
+
+[ProductService]->[ProductDTO]
+[ProductService]->[Product]
+[ProductResource]->[Product]
+[ProductPolicy]->[User]
+[ProductPolicy]->[Product]
+
+[Product]->[Category]
+[Product]->[User]
