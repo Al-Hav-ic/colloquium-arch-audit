@@ -81,13 +81,15 @@ rp.alignment = WD_ALIGN_PARAGRAPH.CENTER
 rp.add_run("GitHub: https://github.com/Al-Hav-ic/colloquium-arch-audit").font.size = Pt(12)
 
 # ---------- Section 1 ----------
-add_heading("1. Мета роботи та характеристика предметної галузі", 1)
+add_heading("1. Титульна сторінка", 1)
+
+add_heading("2. Мета роботи та характеристика предметної галузі", 1)
 add_para("Мета колоквіуму — провести архітектурний аудит вебзастосунку «Система продажу товарів у супермаркеті», застосувати вичерпніші патерни архітектури (Service Layer, DTO, FormRequest, JsonResource, Policies) та механізми оптимізації продуктивності (кешування маршрутів, eager loading), а також сформувати науково-практичний звіт.")
 add_para("Предметна галузь — інформаційна система продажу товарів у супермаркеті на стеку PHP 8.2 / Laravel 12 / Blade / Eloquent / SQLite. Ключові сутності бази даних: User, Customer, Product, Category, Order, OrderItem (допоміжно — Discount, Payment, Cart, CartItem, Review).")
 add_para("Ролі користувачів: гість (перегляд каталогу та товарів), покупець (оформлення замовлення), адміністратор (управління товарами та довідниками), модератор (одобрення відгуків).")
 
 # ---------- Section 2 ----------
-add_heading("2. Відповіді на теоретично-практичні питання (варіант 6)", 1)
+add_heading("3. Відповіді на теоретично-практичні питання (варіант 6)", 1)
 
 add_heading("Питання 1. Принцип єдиної відповідальності (SRP) у трирівневій архітектурі", 2)
 add_para("У трирівневій архітектурі вебзастосунку (презентатор/контролер → сервісний шар/бізнес → модель/інфраструктура) принцип SRP застосовується на кожному з рівнів. «Тонкий» контролер має лише одну відповідальність — приймати HTTP-запит, делегувати бізнес-логіку та формувати HTTP-відповідь; усі дії бізнес-логіки виносяться у сервісний шар.")
@@ -145,14 +147,14 @@ add_para("Форма редагування (resources/views/shop/edit.blade.php
 add_code(read(r"\resources\views\shop/edit.blade.php"), "resources/views/shop/edit.blade.php")
 
 # ---------- Section 3 ----------
-add_heading("3. Візуальний архітектурний аудит (UML-діаграма класів)", 1)
+add_heading("4. Візуальний архітектурний аудит (UML-діаграма класів)", 1)
 add_para("Процедура генерації діаграми: composer require andyabih/laravel-to-uml --dev; php artisan vendor:publish --provider=\"Andyabih\\LaravelToUML\\LaravelToUMLServiceProvider\"; APP_ENV=local, APP_DEBUG=true; php artisan optimize:clear; php artisan serve; відкрити http://127.0.0.1:8000/uml; експортувати зображення.")
 add_para("Рис. 1 — UML-діаграма класів інформаційної системи «Супермаркет» (Product vertical slice, нормалізований вивід рушія nomnoml).")
 add_image(base + r"\uml-diagram.png", "Рис. 1 — UML-діаграма класів інформаційної системи «Супермаркет»")
 add_para("Аналіз текстового графа залежностей: ланцюжок Controller → FormRequest → Service → Model простежується, а для API та Web використовується одна спільна ланцюжина (Api.ProductApiController → StoreProductRequest → ProductDTO → ProductService → Product).")
 
 # ---------- Section 4 ----------
-add_heading("4. Аудит системи маршрутизації та оптимізації кешування", 1)
+add_heading("5. Аудит системи маршрутизації та оптимізації кешування", 1)
 add_heading("4.1. Лістинг routes/web.php", 2)
 add_code(read(r"\routes\web.php"), "routes/web.php")
 add_heading("4.2. Лістинг routes/api.php", 2)
@@ -168,7 +170,7 @@ add_image(base + r"\docs\audit\route-clear.png", "Рис. 7 — php artisan rout
 add_para("Компіляція маршрутів у файл bootstrap/cache/routes-v7.php дозволяє Laravel завантажувати готову карту маршрутів замість повторного парсингу при кожному запиті. Анонімні функції (Closure) не серіалізуються в кеш і тому блокують кешування — у цьому проєкті усі маршрути використовують методи контролерів.")
 
 # ---------- Section 5 ----------
-add_heading("5. Загальні висновки", 1)
+add_heading("6. Загальні висновки", 1)
 add_para("Впровадження Service Layer, DTO, FormRequest, JsonResource та Policies забезпечує принцип SRP, захищає від Mass Assignment, дозволяє одноразово тестувати бізнес-логіку Web і API та одночасно керувати доступом. Blade-рушій забезпечує SSR з захистом від XSS/CSRF, а механізми кешування маршрутів і eager loading оптимізують продуктивність вебзастосунку.")
 
 doc.save(base + r"\report.docx")

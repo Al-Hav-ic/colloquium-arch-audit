@@ -55,7 +55,8 @@ product_resource = read(r"\app\Http\Resources\ProductResource.php")
 product_policy = read(r"\app\Policies\ProductPolicy.php")
 system_controller = read(r"\app\Http\Controllers\SystemController.php")
 
-body = """<h1>КОЛОКВІУМ</h1>
+body = """<h2>1. Титульна сторінка</h2>
+<h1>КОЛОКВІУМ</h1>
 <p class="tp-topic"><strong>Архітектурний аудит та оптимізація вебзастосунку на базі PHP/Laravel</strong></p>
 <p class="tp-line">Варіант №6</p>
 <p class="tp-line">Дисципліна: «Технології розробки програмного забезпечення»</p>
@@ -65,13 +66,13 @@ body = """<h1>КОЛОКВІУМ</h1>
 <p class="tp-line">м. Івано-Франківськ</p>
 <p class="tp-line">GitHub: <a href="https://github.com/Al-Hav-ic/colloquium-arch-audit">https://github.com/Al-Hav-ic/colloquium-arch-audit</a></p>
 
-<h2>1. Мета роботи та характеристика предметної галузі</h2>
+<h2>2. Мета роботи та характеристика предметної галузі</h2>
 <p>Мета колоквіуму — провести архітектурний аудит вебзастосунку «Система продажу товарів у супермаркеті», застосувати вичерпніші патерни архітектури (Service Layer, DTO, FormRequest, JsonResource, Policies) та механізми оптимізації продуктивності (кешування маршрутів, eager loading), а також сформувати науково-практичний звіт.</p>
 <p>Предметна галузь — інформаційна система продажу товарів у супермаркеті на стеку PHP 8.2 / Laravel 12 / Blade / Eloquent / SQLite. Ключові сутності бази даних: <strong>User</strong>, <strong>Customer</strong>, <strong>Product</strong>, <strong>Category</strong>, <strong>Order</strong>, <strong>OrderItem</strong> (допоміжно — Discount, Payment, Cart, CartItem, Review).</p>
 <p>Ролі користувачів: <strong>гість</strong> (перегляд каталогу та товарів), <strong>покупець</strong> (оформлення замовлення), <strong>адміністратор</strong> (управління товарами та довідниками), <strong>модератор</strong> (одобрення відгуків).</p>
 <p>Основні прецеденти, взяті з лабораторної роботи №2: переглянути каталог, переглянути товар, додати товар, оформити замовлення, застосувати знижку.</p>
 
-<h2>2. Відповіді на теоретично-практичні питання (варіант 6)</h2>
+<h2>3. Відповіді на теоретично-практичні питання (варіант 6)</h2>
 
 <h3>Питання 1. Принцип єдиної відповідальності (SRP) у трирівневій архітектурі</h3>
 <p>У трирівневій архітектурі вебзастосунку (презентатор/контролер → сервісний шар/бізнес → модель/інфраструктура) принцип SRP застосовується на кожному з рівнів. <strong>«Тонкий» контролер</strong> має лише одну відповідальність — приймати HTTP-запит, делегувати бізнес-логіку та формувати HTTP-відповідь; усі дії бізнес-логіки виносяться у сервісний шар.</p>
@@ -108,14 +109,14 @@ body = """<h1>КОЛОКВІУМ</h1>
 <p><strong>Форма редагування (resources/views/shop/edit.blade.php):</strong></p>
 @@BLADE_EDIT@@
 
-<h2>3. Візуальний архітектурний аудит (UML-діаграма класів)</h2>
+<h2>4. Візуальний архітектурний аудит (UML-діаграма класів)</h2>
 <p>Процедура генерації діаграми: <code>composer require andyabih/laravel-to-uml --dev</code>; <code>php artisan vendor:publish --provider="Andyabih\\LaravelToUML\\LaravelToUMLServiceProvider"</code>; <code>APP_ENV=local</code>, <code>APP_DEBUG=true</code>; <code>php artisan optimize:clear</code>; <code>php artisan serve</code>; відкрити <code>http://127.0.0.1:8000/uml</code>; експортувати зображення.</p>
 <p>Рис. 1 — UML-діаграма класів інформаційної системи «Супермаркет» (Product vertical slice, нормалізований вивід рушія <code>nomnoml</code>).</p>
 @@UML_IMG@@
 <p>Аналіз текстового графа залежностей: ланцюжок <code>Controller → FormRequest → Service → Model</code> простежується, а для API та Web використовується одна спільна ланцюжина (<code>Api.ProductApiController → StoreProductRequest → ProductDTO → ProductService → Product</code>).</p>
 @@GRAPH@@
 
-<h2>4. Аудит системи маршрутизації та оптимізації кешування</h2>
+<h2>5. Аудит системи маршрутизації та оптимізації кешування</h2>
 <h3>4.1. Лістинг routes/web.php</h3>
 @@WEBROUTES@@
 <h3>4.2. Лістинг routes/api.php</h3>
@@ -136,7 +137,7 @@ body = """<h1>КОЛОКВІУМ</h1>
 @@RLCLEAR@@
 <p>Компіляція маршрутів у файл <code>bootstrap/cache/routes-v7.php</code> дозволяє Laravel завантажувати готову карту маршрутів замість повторного парсингу при кожному запиті. Анонімні функції (<code>Closure</code>) не серіалізуються в кеш і тому блокують кешування — у цьому проєкті усі маршрути використовують методи контролерів.</p>
 
-<h2>5. Загальні висновки</h2>
+<h2>6. Загальні висновки</h2>
 <p>Впровадження Service Layer, DTO, FormRequest, JsonResource та Policies забезпечує принцип SRP, захищає від Mass Assignment, дозволяє одноразово тестувати бізнес-логіку Web і API та одночасно керувати доступом. Blade-рушій забезпечує SSR з захистом від XSS/CSRF, а механізми кешування маршрутів і eager loading оптимізують продуктивність вебзастосунку.</p>
 """
 
