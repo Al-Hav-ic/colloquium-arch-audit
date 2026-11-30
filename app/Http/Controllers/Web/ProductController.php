@@ -8,8 +8,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\DTOs\ProductDTO;
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
+use App\Services\ProductService;
 use Illuminate\View\View;
 
 /**
@@ -20,6 +22,9 @@ use Illuminate\View\View;
  */
 class ProductController extends Controller
 {
+    public function __construct(private readonly ProductService $productService)
+    {
+    }
     public function index(): View
     {
         // Жадібне завантаження зв'язку 1:M, реалізованого в лаб. 6.
@@ -45,22 +50,11 @@ class ProductController extends Controller
         return view('shop.create', ['categories' => $categories]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreProductRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            'sku' => ['required', 'string', 'max:64', 'unique:products,sku'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock_qty' => ['required', 'integer', 'min:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $dto = ProductDTO::fromArray($request->validated());
 
-        // Запис прив'язується до поточного користувача — власник для ProductPolicy.
-        $validated['user_id'] = auth()->id();
-
-        Product::create($validated);
+        $this->productService->create($dto, auth()->id());
 
         return redirect()
             ->route('shop.index')
@@ -77,22 +71,13 @@ class ProductController extends Controller
         return view('shop.edit', ['product' => $product, 'categories' => $categories]);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
     {
         $this->authorize('update', $product);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'min:3', 'max:255'],
-            // ignore(): власний поточний SKU не вважається конфліктом унікальності
-            'sku' => ['required', 'string', 'max:64', Rule::unique('products', 'sku')->ignore($product->id)],
-            'price' => ['required', 'numeric', 'min:0'],
-            'stock_qty' => ['required', 'integer', 'min:0'],
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'is_active' => ['nullable', 'boolean'],
-        ]);
+        $dto = ProductDTO::fromArray($request->validated());
 
-        $product->update($validated);
+        $this->productService->update($product, $dto);
 
         return redirect()
             ->route('shop.index')

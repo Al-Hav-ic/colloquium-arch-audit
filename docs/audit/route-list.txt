@@ -1,0 +1,226 @@
+﻿
+  GET|HEAD        / ............................................................................................. home
+                  тЗВ web
+  GET|HEAD        api/v1/categories .............................................. Api\CatalogApiController@categories
+                  тЗВ api
+  GET|HEAD        api/v1/discounts ................................................ Api\CatalogApiController@discounts
+                  тЗВ api
+  POST            api/v1/login .............................................................. Api\AuthController@login
+                  тЗВ api
+  POST            api/v1/logout ............................................................ Api\AuthController@logout
+                  тЗВ api
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  GET|HEAD        api/v1/products ..................................................... Api\ProductApiController@index
+                  тЗВ api
+  POST            api/v1/products ..................................................... Api\ProductApiController@store
+                  тЗВ api
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  GET|HEAD        api/v1/products/{product} ............................................ Api\ProductApiController@show
+                  тЗВ api
+  PUT             api/v1/products/{product} .......................................... Api\ProductApiController@update
+                  тЗВ api
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  DELETE          api/v1/products/{product} ......................................... Api\ProductApiController@destroy
+                  тЗВ api
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  POST            api/v1/register ........................................................ Api\AuthController@register
+                  тЗВ api
+  GET|HEAD        api/v1/reviews .................................................... Api\CatalogApiController@reviews
+                  тЗВ api
+  GET|HEAD        api/v1/user ...................................................................... routes/api.php:39
+                  тЗВ api
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  GET|HEAD        carts ........................................................... carts.index тА║ CartController@index
+                  тЗВ web
+  POST            carts ........................................................... carts.store тА║ CartController@store
+                  тЗВ web
+  GET|HEAD        carts/{cart} ...................................................... carts.show тА║ CartController@show
+                  тЗВ web
+  POST            carts/{cart}/items ...................................... carts.items.store тА║ CartController@addItem
+                  тЗВ web
+  PATCH           carts/{cart}/items/{item} ........................... carts.items.update тА║ CartController@updateItem
+                  тЗВ web
+  DELETE          carts/{cart}/items/{item} ......................... carts.items.destroy тА║ CartController@destroyItem
+                  тЗВ web
+  GET|HEAD        catalog .................................................... catalog.index тА║ ProductController@index
+                  тЗВ web
+  POST            catalog .................................................... catalog.store тА║ ProductController@store
+                  тЗВ web
+                  тЗВ App\Http\Middleware\CheckAppClient
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  GET|HEAD        catalog/{product} ............................................ catalog.show тА║ ProductController@show
+                  тЗВ web
+  GET|HEAD        categories ............................................. categories.index тА║ CategoryController@index
+                  тЗВ web
+  POST            categories ............................................. categories.store тА║ CategoryController@store
+                  тЗВ web
+  GET|HEAD        categories/{category} .................................... categories.show тА║ CategoryController@show
+                  тЗВ web
+  GET|HEAD        discounts ............................................... discounts.index тА║ DiscountController@index
+                  тЗВ web
+  POST            discounts ............................................... discounts.store тА║ DiscountController@store
+                  тЗВ web
+  GET|HEAD        health ........................................................................... routes/web.php:20
+                  тЗВ web
+  GET|HEAD        login ...................................................... login тА║ WebAuthController@showLoginForm
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\RedirectIfAuthenticated
+  POST            login ...................................................................... WebAuthController@login
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\RedirectIfAuthenticated
+  POST            logout ........................................................... logout тА║ WebAuthController@logout
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/categories ........................... manage.categories.index тА║ Web\CategoryController@index
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  POST            manage/categories ........................... manage.categories.store тА║ Web\CategoryController@store
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/categories/create .................. manage.categories.create тА║ Web\CategoryController@create
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  PUT|PATCH       manage/categories/{category} .............. manage.categories.update тА║ Web\CategoryController@update
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  DELETE          manage/categories/{category} ............ manage.categories.destroy тА║ Web\CategoryController@destroy
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/categories/{category}/edit ............. manage.categories.edit тА║ Web\CategoryController@edit
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/customers ............................. manage.customers.index тА║ Web\CustomerController@index
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  POST            manage/customers ............................. manage.customers.store тА║ Web\CustomerController@store
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/customers/create .................... manage.customers.create тА║ Web\CustomerController@create
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  PUT|PATCH       manage/customers/{customer} ................ manage.customers.update тА║ Web\CustomerController@update
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  DELETE          manage/customers/{customer} .............. manage.customers.destroy тА║ Web\CustomerController@destroy
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/customers/{customer}/edit ............... manage.customers.edit тА║ Web\CustomerController@edit
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/discounts ............................. manage.discounts.index тА║ Web\DiscountController@index
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  POST            manage/discounts ............................. manage.discounts.store тА║ Web\DiscountController@store
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/discounts/create .................... manage.discounts.create тА║ Web\DiscountController@create
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  PUT|PATCH       manage/discounts/{discount} ................ manage.discounts.update тА║ Web\DiscountController@update
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  DELETE          manage/discounts/{discount} .............. manage.discounts.destroy тА║ Web\DiscountController@destroy
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/discounts/{discount}/edit ............... manage.discounts.edit тА║ Web\DiscountController@edit
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/orders ...................................... manage.orders.index тА║ Web\OrderController@index
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  POST            manage/orders ...................................... manage.orders.store тА║ Web\OrderController@store
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/orders/create ............................. manage.orders.create тА║ Web\OrderController@create
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/orders/{order} ................................ manage.orders.show тА║ Web\OrderController@show
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  PUT|PATCH       manage/orders/{order} ............................ manage.orders.update тА║ Web\OrderController@update
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  DELETE          manage/orders/{order} .......................... manage.orders.destroy тА║ Web\OrderController@destroy
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/orders/{order}/edit ........................... manage.orders.edit тА║ Web\OrderController@edit
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/reviews ................................... manage.reviews.index тА║ Web\ReviewController@index
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  POST            manage/reviews ................................... manage.reviews.store тА║ Web\ReviewController@store
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/reviews/create .......................... manage.reviews.create тА║ Web\ReviewController@create
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  PUT|PATCH       manage/reviews/{review} ........................ manage.reviews.update тА║ Web\ReviewController@update
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  DELETE          manage/reviews/{review} ...................... manage.reviews.destroy тА║ Web\ReviewController@destroy
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        manage/reviews/{review}/edit ....................... manage.reviews.edit тА║ Web\ReviewController@edit
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        orders ........................................................ orders.index тА║ OrderController@index
+                  тЗВ web
+  POST            orders ........................................................ orders.store тА║ OrderController@store
+                  тЗВ web
+  GET|HEAD        orders/{order} .................................................. orders.show тА║ OrderController@show
+                  тЗВ web
+  PUT             orders/{order}/discounts ..................... orders.discounts.sync тА║ OrderController@syncDiscounts
+                  тЗВ web
+  PATCH           orders/{order}/status .......................... orders.status.update тА║ OrderController@updateStatus
+                  тЗВ web
+  GET|HEAD        products .................................................. products.index тА║ ProductController@index
+                  тЗВ web
+  POST            products .................................................. products.store тА║ ProductController@store
+                  тЗВ web
+                  тЗВ App\Http\Middleware\CheckAppClient
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  GET|HEAD        products/{product} .......................................... products.show тА║ ProductController@show
+                  тЗВ web
+  PUT             products/{product} ...................................... products.update тА║ ProductController@update
+                  тЗВ web
+                  тЗВ App\Http\Middleware\CheckAppClient
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  DELETE          products/{product} .................................... products.destroy тА║ ProductController@destroy
+                  тЗВ web
+                  тЗВ App\Http\Middleware\CheckAppClient
+                  тЗВ Illuminate\Auth\Middleware\Authenticate:sanctum
+  GET|HEAD        register ............................................. register тА║ WebAuthController@showRegisterForm
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\RedirectIfAuthenticated
+  POST            register ................................................................ WebAuthController@register
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\RedirectIfAuthenticated
+  GET|HEAD        reviews ..................................................... reviews.index тА║ ReviewController@index
+                  тЗВ web
+  POST            reviews ..................................................... reviews.store тА║ ReviewController@store
+                  тЗВ web
+  POST            shop ...................................................... shop.store тА║ Web\ProductController@store
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        shop ...................................................... shop.index тА║ Web\ProductController@index
+                  тЗВ web
+  GET|HEAD        shop/create ............................................. shop.create тА║ Web\ProductController@create
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  PUT|PATCH       shop/{product} .......................................... shop.update тА║ Web\ProductController@update
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  DELETE          shop/{product} ........................................ shop.destroy тА║ Web\ProductController@destroy
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        shop/{product} .............................................. shop.show тА║ Web\ProductController@show
+                  тЗВ web
+  GET|HEAD        shop/{product}/edit ......................................... shop.edit тА║ Web\ProductController@edit
+                  тЗВ web
+                  тЗВ Illuminate\Auth\Middleware\Authenticate
+  GET|HEAD        system-info ...................................................................... routes/web.php:26
+                  тЗВ web
+
+                                                                                                   Showing [84] routes
+
