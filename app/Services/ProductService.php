@@ -13,6 +13,12 @@ class ProductService
 {
     public function create(ProductDTO $dto, ?int $userId = null): Product
     {
+        // Тестовий виняток для перевірки інтеграції Sentry (лабораторна №9):
+        // викликається через браузер або API-клієнт у локальному середовищі.
+        if (app()->isLocal()) {
+            throw new \RuntimeException('Тестовий виняток для перевірки інтеграції Sentry (ЛР No9)');
+        }
+
         $data = $dto->toArray();
 
         if ($userId !== null) {
