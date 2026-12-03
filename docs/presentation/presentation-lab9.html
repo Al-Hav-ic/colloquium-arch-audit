@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Презентація — Лабораторна робота №9: Чиста архітектура, тестування, Sentry</title>
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --text:#1b2027; --muted:#5a6472;
+  --line:#e2e6ec; --accent:#2f6feb; --accent-soft:#eaf1fe;
+  --green:#18794e; --green-soft:#e8f6ee; --amber:#8a5a00; --amber-soft:#fdf3e0;
+  --red:#b42318; --red-soft:#fdecea; --violet:#6b3fa0; --violet-soft:#f2ecfa;
+  --code-bg:#101827; --code-text:#e7eef9; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+code,pre,kbd{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace}
+a{color:var(--accent)}
+
+/* slide frame */
+.deck{max-width:1140px;margin:0 auto;padding:40px 22px 110px}
+.slide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 1px 2px rgba(16,24,40,.05),0 10px 28px -16px rgba(16,24,40,.22);
+  padding:40px clamp(20px,4vw,46px);margin:0 0 26px}
+.slide-kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.slide h2{font-size:clamp(22px,3.2vw,30px);line-height:1.25;letter-spacing:-.01em;margin:8px 0 14px}
+.slide h2 .num{color:var(--accent);font-variant-numeric:tabular-nums;margin-right:8px}
+.slide h3{font-size:17.5px;margin:22px 0 8px}
+.slide p{margin:10px 0}
+.slide ul, .slide ol{margin:10px 0;padding-left:24px}
+.slide li{margin:5px 0}
+.small{font-size:13.5px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+pre{background:var(--code-bg);color:var(--code-text);padding:14px 16px;border-radius:11px;
+  overflow:auto;font-size:13.2px;line-height:1.6;margin:12px 0;border:1px solid #1d2b45}
+pre code{background:none;color:inherit;padding:0;margin:0;display:block;white-space:pre-wrap;word-break:break-word}
+:not(pre)>code{background:#eef1f6;border:1px solid #e2e7ef;border-radius:6px;
+  padding:1px 6px;font-size:13.4px;color:#243044;white-space:nowrap}
+.tw{overflow:auto;margin:14px 0;border:1px solid var(--line);border-radius:11px}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:480px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f3f6fb;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#425063}
+tbody tr:last-child td{border-bottom:0}
+.callout{border-radius:11px;padding:13px 16px;margin:14px 0;font-size:14.5px;
+  border:1px solid;border-left-width:4px}
+.callout b{display:block;margin-bottom:2px}
+.callout.note{background:var(--accent-soft);border-color:#c8dbfb;border-left-color:var(--accent)}
+.callout.warn{background:var(--amber-soft);border-color:#f3ddb3;border-left-color:#c98a00}
+.callout.ok{background:var(--green-soft);border-color:#bfe6d0;border-left-color:var(--green)}
+.callout.danger{background:var(--red-soft);border-color:#f6cfca;border-left-color:var(--red)}
+.flow{display:grid;gap:10px;margin:16px 0}
+.flow-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.node{flex:1 1 160px;background:#f7f9fd;border:1px solid #d9e2f1;border-radius:10px;
+  padding:10px 12px;font-size:13.2px;line-height:1.45}
+.node b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--accent);margin-bottom:3px}
+.node.red{background:var(--red-soft);border-color:#f0c7c1}
+.node.red b{color:var(--red)}
+.node.green{background:var(--green-soft);border-color:#b9e2c9}
+.node.green b{color:var(--green)}
+.arrow{flex:0 0 auto;align-self:center;color:#9aa7b8;font-size:18px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:16px 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 14px 44px;margin:0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;
+  border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.steps li::after{content:"";position:absolute;left:13px;top:30px;bottom:0;width:2px;background:#dbe5f5}
+.steps li:last-child::after{display:none}
+details.qa{border:1px solid var(--line);border-radius:11px;padding:0;margin:10px 0;background:#fcfdff;overflow:hidden}
+details.qa summary{cursor:pointer;list-style:none;padding:13px 16px 13px 42px;position:relative;
+  font-weight:600;font-size:15px;line-height:1.45}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary::before{content:"+";position:absolute;left:14px;top:11px;width:18px;height:18px;
+  display:flex;align-items:center;justify-content:center;border-radius:5px;background:#e9eefb;
+  color:var(--accent);font-weight:700;font-size:15px}
+details.qa[open] summary::before{content:"–"}
+details.qa summary:hover{background:#f2f6ff}
+details.qa .ans{padding:2px 18px 16px;border-top:1px solid var(--line);font-size:14.6px;background:#fff}
+details.qa .ans p:first-child{margin-top:10px}
+
+/* title slide */
+.slide.hero-slide{background:linear-gradient(135deg,#16233f 0%,#2f6feb 58%,#4f9cf9 100%);color:#fff;border:0}
+.slide.hero-slide h2{color:#fff}
+.slide.hero-slide p{color:rgba(255,255,255,.92)}
+.hero-slide .kicker{color:rgba(255,255,255,.85)}
+.slide.hero-slide .chips{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;color:#fff}
+.hero-slide .small{color:rgba(255,255,255,.75)}
+
+/* nav */
+.deck-nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  display:flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px;box-shadow:0 8px 24px -10px rgba(16,24,40,.35)}
+.deck-nav a{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+.deck-nav a:hover{background:var(--accent-soft);color:var(--accent)}
+.deck-nav a.on{background:var(--accent);color:#fff}
+
+@media print{
+  .deck-nav{display:none}
+  body{background:#fff}
+  .slide{box-shadow:none;border:0;padding:0;margin:0 0 6px;page-break-inside:avoid}
+}
+
+@media(max-width:600px){
+  .slide{padding:26px 18px}
+  .deck{padding-top:20px}
+}
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <section class="slide hero-slide" id="s1-titulnaya">
+    <div class="kicker">Лабораторна робота №9 · Дисципліна «Бази даних та веб-технології»</div>
+    <h2><span class="num">ЛР №9</span>Архітектурний рефакторинг, патерн чистого коду, тестування та моніторинг помилок у Laravel</h2>
+    <p>Чиста архітектура · DRY (Don't Repeat Yourself) · Service Layer · CRUD-маршрути · Unit та Feature тести · Sentry.</p>
+    <div class="chips">
+      <span class="chip">Service Layer</span><span class="chip">Clean Code</span><span class="chip">DRY</span>
+      <span class="chip">PSR-4</span><span class="chip">CRUD / RMDB</span><span class="chip">Unit + Feature</span><span class="chip">Sentry</span>
+    </div>
+  </section>
+
+  <section class="slide" id="s2-meta">
+    <div class="kicker">Мета роботи · умови до завдання</div>
+    <h2><span class="num">М</span>Мета, архітектурні навички та обов’язки</h2>
+    <p>Опанувати підходи до проєктування чистої підтримуваної архітектури вебзастосунків на базі Laravel; навчитися застосовувати принцип DRY та патерн Service Layer для усунення дублювання бізнес-логіки між Web- та API-контролерами; систематизувати стратегію CRUD-маршрутів з Route Model Binding; поглибити модульне та функціональне тестування; інтегрувати Sentry.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Напрямок</th><th>Що вивчили / зробили</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Чиста архітектура</strong></td><td>тонкий контролер, сервісний шар, DTO, ізоляція від HTTP-контексту</td></tr>
+          <tr><td><strong>DRY / Service Layer</strong></td><td>одна бізнес-логіка для Web і API через спільний <code>ProductService</code></td></tr>
+          <tr><td><strong>CRUD-маршрути</strong></td><td><code>Route::resource</code> / <code>apiResource</code>, Route Model Binding, кешування маршрутів</td></tr>
+          <tr><td><strong>Тести</strong></td><td>Unit (<code>tests/Unit</code>) + Feature (<code>tests/Feature</code>), <code>Queue::fake()</code>, транзакції</td></tr>
+          <tr><td><strong>Моніторинг</strong></td><td>Sentry: перехоплення винятків (<code>Integration::handles</code>), DSN, <code>sentry:test</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" id="s3-problem">
+    <div class="kicker">9.1 · Теорія · проблема</div>
+    <h2><span class="num">П</span>Проблема «товстих» контролерів: дублювання Web- та API-логіки</h2>
+    <p>Після лаб. 7 (Blade Web) і лаб. 8 (REST API) виникає типова архітектурна проблема: два контролери — <code>ProductController</code> (Blade) та <code>ProductApiController</code> (JSON) — виконують однакові операції: валідацію, створення, <code>sync()</code> M:M, транзакції.</p>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Параметр</th><th>До рефакторингу</th><th>Після рефакторингу</th></tr></thead>
+        <tbody>
+          <tr><td>Бізнес-логіка</td><td>Повторювалася в Web і API контролерах</td><td>Спільний <code>App\Services\ProductService</code></td></tr>
+          <tr><td>Валідація</td><td>Розкидана (<code>validate()</code> / FormRequest)</td><td>FormRequest: <code>StoreProductRequest</code>, <code>UpdateProductRequest</code></td></tr>
+          <tr><td>Транзакція + черга</td><td>Розташовано в контролерах</td><td><code>DB::transaction()</code> + <code>SendProductCreatedNotificationJob</code> у сервісі</td></tr>
+          <tr><td>Принцип</td><td>DRY / SRP порушені</td><td>DRY / SRP дотримані</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout warn"><b>Що варто вимовити на захисті</b>Конкретна проблема: одна операція (створення товару з тегами) реалізувалася двічі — у Web-контролері для Blade-форми та у API-контролері для JSON. Це і є дублікат, який треба усунути.</div>
+  </section>
+
+  <section class="slide" id="s4-solution">
+    <div class="kicker">9.2 · Етап 3–4 · рішення</div>
+    <h2><span class="num">Р</span>Рішення: тонкий контролер + сервісний шар</h2>
+    <p>Стандарт Laravel: <strong>«тонкий контролер — товстий сервіс»</strong>. Контролер (Transport Layer) приймає HTTP-запит, перевіряє права (<code>$this-&gt;authorize()</code>), викликає сервіс, повертає відповідь (view/redirect/JsonResource). Сервіс ізольований від HTTP-контексту.</p>
+    <pre><code>public function store(StoreProductRequest $request): JsonResponse
+{
+    $this->authorize('create', Product::class);
+
+    $product = $this->productService->createProduct(
+        $request->validated(),
+        $request->user()
+    );
+
+    return (new ProductResource($product))
+        -&gt;response()
+        -&gt;setStatusCode(201);
+}</code></pre>
+    <p>Замість цього у сервісі:</p>
+    <pre><code>public function createProduct(array $data, User $author): Product
+{
+    $product = DB::transaction(function () use ($data, $author): Product {
+        $product = Product::create([...]);
+        if (! empty($data['tags'])) {
+            $product->tags()->sync($data['tags']);
+        }
+        return $product->load(['category', 'tags']);
+    });
+
+    SendProductCreatedNotificationJob::dispatch($product);
+    return $product;
+}</code></pre>
+  </section>
+
+  <section class="slide" id="s5-service">
+    <div class="kicker">9.2 · Етап 3 · сервісний шар</div>
+    <h2><span class="num">S</span>Сервісний шар: чиста бізнес-логіка</h2>
+    <p>Клас <code>App\Services\ProductService</code> із методами CRUD, розрахунків бізнес-метрик та <code>calculateDiscountedPrice()</code> для Unit-тестування.</p>
+    <div class="flow">
+      <div class="flow-row">
+        <div class="node"><b>getPaginatedList</b>Paginator з eager loading</div>
+        <div class="arrow">→</div>
+        <div class="node green"><b>createProduct</b>DB::transaction + Job</div>
+        <div class="arrow">→</div>
+        <div class="node"><b>updateProduct</b>validated data + tags sync</div>
+        <div class="arrow">→</div>
+        <div class="node red"><b>deleteProduct</b>detach + delete</div>
+        <div class="arrow">→</div>
+        <div class="node"><b>calculateDiscountedPrice</b>бізнес-метрика</div>
+      </div>
+    </div>
+    <div class="callout ok"><b>Висновок етапу</b>Сервіс не знає про HTTP, Request або Response — тільки типові дані (<code>array</code>) та моделі. Це дає Unit-тестування «чистої» бізнес-логіки.</div>
+  </section>
+
+  <section class="slide" id="s6-architecture">
+    <div class="kicker">9.2 · архітектура</div>
+    <h2><span class="num">A</span>Архітектурний потік даних: Route → FormRequest → Controller → Policy → Service → Model/Job</h2>
+    <div class="flow">
+      <div class="flow-row">
+        <div class="node"><b>Route</b><code>Route::resource</code> / <code>apiResource</code></div>
+        <div class="arrow">→</div>
+        <div class="node green"><b>FormRequest</b>Store/UpdateProductRequest</div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Controller</b>«тонкий» (Web або Api/V1)</div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Policy</b>ProductPolicy ($this-&gt;authorize)</div>
+        <div class="arrow">→</div>
+        <div class="node red"><b>Service</b>ProductService (DB::transaction)</div>
+        <div class="arrow">→</div>
+        <div class="node"><b>Model / Job</b>Product, SendProductCreatedNotificationJob</div>
+      </div>
+    </div>
+    <p class="small">Той самий шар (Route → Service) використовується для Web (Blade) та API (JSON) — єдність бізнес-логіки, різні транспортні адаптери.</p>
+  </section>
+
+  <section class="slide" id="s7-routes">
+    <div class="kicker">9.2 · етап 4 · маршрути</div>
+    <h2><span class="num">M</span>CRUD-маршрути: ресурси, Route Model Binding, без замикань</h2>
+    <pre><code>Route::apiResource('products', ProductApiController::class)->only(['index', 'show']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::apiResource('products', ProductApiController::class)->except(['index', 'show']);
+});</code></pre>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Пункт</th><th>До</th><th>Після</th></tr></thead>
+        <tbody>
+          <tr><td>CRUD-шляхи</td><td>Ручний перелік методів</td><td><code>Route::resource</code> / <code>apiResource</code></td></tr>
+          <tr><td>Пошук</td><td><code>Product::findOrFail($id)</code></td><td>Route Model Binding (<code>show(Product $product)</code>)</td></tr>
+          <tr><td>Вкладені ресурси</td><td>Ручний пошук</td><td><code>-&gt;scoped()</code> (безпека від IDOR)</td></tr>
+          <tr><td>Кешування</td><td>Closures у файлах маршрутів</td><td>Контролери/Invokable (<code>route:cache</code>)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="slide" id="s8-testing">
+    <div class="kicker">9.2 · етап 5 · тестування</div>
+    <h2><span class="num">T</span>Unit- та Feature-тестування: що і як перевіряємо</h2>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Рівень</th><th>Призначення</th><th>Приклад з лаб. 9</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Unit</strong> (<code>tests/Unit/</code>)</td><td>Чиста бізнес-логіка в ізоляції від БД/HTTP</td><td><code>ProductServiceTest</code>: <code>calculateDiscountedPrice()</code>, граничні умови</td></tr>
+          <tr><td><strong>Feature</strong> (<code>tests/Feature/</code>)</td><td>Повний конвеєр: маршрут → middleware → валідація → політики → сервіс → БД → відповідь</td><td><code>ProductCrudRefactoringTest</code>: CRUD, <code>Queue::fake()</code>, ідентичність Web/API</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout note"><b>Ключові сценарії в Feature-тестах</b>Атомарність через <code>DB::transaction()</code>; постановка черги — <code>Queue::fake()</code>; єдність Web/API — однаковий стан БД. Після рефакторингу: <code>php artisan test</code> — усі тести з лаб. 5–8 зелені (регресійне тестування).</div>
+  </section>
+
+  <section class="slide" id="s9-sentry">
+    <div class="kicker">9.2 · етап 6 · моніторинг</div>
+    <h2><span class="num">S</span>Моніторинг помилок: Sentry</h2>
+    <p>У продакшн-середовищі текстові логи (<code>storage/logs/laravel.log</code>) неефективні. Sentry перехоплює необхідні помилки, фіксує Stack Trace, HTTP-контекст і контекст користувача.</p>
+    <pre><code>composer require sentry/sentry-laravel
+// bootstrap/app.php
+-&gt;withExceptions(function (Exceptions $exceptions): void {
+    Integration::handles($exceptions);
+})</code></pre>
+    <ol class="steps">
+      <li>Реєстрація на sentry.io, проєкт Laravel, DSN.</li>
+      <li>Встановлення <code>sentry/sentry-laravel</code>.</li>
+      <li>Публікація провайдера, <code>SENTRY_LARAVEL_DSN</code> у <code>.env</code>.</li>
+      <li>Перевірка: <code>php artisan sentry:test</code>.</li>
+      <li>Тестовий виняток із авторизованим користувачем → Issues у Sentry.</li>
+    </ol>
+    <div class="callout warn"><b>Для тестового середовища</b>У <code>APP_ENV=testing</code> мають залишатися <code>SENTRY_LARAVEL_DSN=</code> порожнім — автоматизовані тести не надсилають фейкові помилки.</div>
+  </section>
+
+  <section class="slide" id="s10-correspondence">
+    <div class="kicker">9.3 · зв’язок із попередніми лабораторними</div>
+    <h2><span class="num">C</span>Відповідність попереднім лабораторним та аргументація чистої архітектури</h2>
+    <p>Лаб. №9 продовжує архітектурний фундамент: лаб. №2 (UML/проєктування) ↔ фінальна структура сервісів/форм запитів; лаб. №5 (контролери/HTTP) ↔ тонкі контролери; лаб. №6 (Eloquent/транзакції); лаб. №7 (Blade CRUD) + лаб. №8 (API CRUD) ↔ <strong>спільний сервісний шар</strong>.</p>
+    <div class="callout ok"><b>Правило захисту</b>Кожна лабораторна — окремий етап: аналіз теорії → реалізація → тести → CI → PR; лаб. 9 логічно продовжує лаб. 7–8 і закріплює чисту архітектуру.</div>
+  </section>
+
+  <section class="slide" id="s11-demo">
+    <div class="kicker">9.3 · демо на захисті · план</div>
+    <h2><span class="num">D</span>Демо-план: що показати, куди заходити, що вписувати (5–7 хв)</h2>
+    <p>Стиль презентації: акцент на інженерних рішеннях, аргументація «яку проблему вирішує компонент», заздалегідь відкрити IDE/застосунок/Swagger/Sentry.</p>
+    <ol class="steps">
+      <li><span>Вступ: мета, умови, чому саме Service Layer замість дублювання.</span></li>
+      <li><span>Чиста архітектура: дерево каталогів <code>app/</code> (Controllers/Web, Controllers/Api/V1, Requests/Product, Services, Policies, Jobs, Models).</span></li>
+      <li><span>Демо: тонкий контролер + сервіс через реальні сценарії (CRUD з тегами, валідація).</span></li>
+      <li><span>Демо: CRUD-маршрути — <code>php artisan route:list</code>, <code>route:cache</code>, Swagger UI.</span></li>
+      <li><span>Тести: <code>php artisan test</code> — Unit (бізнес-метрики) vs Feature (конвеєр, <code>Queue::fake()</code>).</span></li>
+      <li><span>Mоніторинг: <code>php artisan sentry:test</code>, Issues: Stack Trace + контекст запиту + користувача.</span></li>
+      <li><span>Висновок: як Clean Architecture змінила якість коду, DRY і підтримуваність.</span></li>
+    </ol>
+  </section>
+
+  <section class="slide" id="s12-vysnivok">
+    <div class="kicker">9.3 · висновок</div>
+    <h2><span class="num">В</span>Висновок лабораторної роботи №9</h2>
+    <p>Лабораторна №9 узгоджує чисту архітектуру (Service Layer, FormRequest, PSR-4), ефективний CRUD-роутинг і якісне тестування з моніторингом (Sentry) — що підсилює попередній архітектурний фундамент лаб. №2–8.</p>
+    <div class="callout ok"><b>Ключові результати</b>DRY дотримується через спільний сервіс; бізнес-логіка ізольована від HTTP; тести покрити Unit+Feature; помилки фіксуються у Sentry; CI зелений.</div>
+  </section>
+
+</div>
+
+<nav class="deck-nav">
+  <a href="#s1-titulnaya" title="Слайд 1">1</a>
+  <a href="#s2-meta" title="Слайд 2">2</a>
+  <a href="#s3-problem" title="Слайд 3">3</a>
+  <a href="#s4-solution" title="Слайд 4">4</a>
+  <a href="#s5-service" title="Слайд 5">5</a>
+  <a href="#s6-architecture" title="Слайд 6">6</a>
+  <a href="#s7-routes" title="Слайд 7">7</a>
+  <a href="#s8-testing" title="Слайд 8">8</a>
+  <a href="#s9-sentry" title="Слайд 9">9</a>
+  <a href="#s10-correspondence" title="Слайд 10">10</a>
+  <a href="#s11-demo" title="Слайд 11">11</a>
+  <a href="#s12-vysnivok" title="Слайд 12">12</a>
+</nav>
+
+</body>
+</html>

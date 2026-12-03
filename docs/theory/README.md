@@ -16,7 +16,10 @@
 | 6 | [theory-lab6.html](theory-lab6.html) |
 | 7 | [theory-lab7.html](theory-lab7.html) |
 | 8 | [theory-lab8.html](theory-lab8.html) |
+| 9 | [theory-lab9.html](theory-lab9.html) |
 
-Джерело для лаб. 2–8: `labN/THEORY.md` у робочій теці PhPLabs (генерація — `_tools/build-theory-html.php`). Лаб. 1 — розширений HTML з питаннями та відповідями.
+Презентація до лабораторної роботи №9 (слайди для захисту): [presentation-lab9.html](presentation/presentation-lab9.html)
+
+Джерело для лаб. 2–9: `labN/THEORY.md` у робочій теці PhPLabs (генерація — `_tools/build-theory-html.php`). Лаб. 1 — розширений HTML з питаннями та відповідями.
 
 Репозиторій коду: https://github.com/Al-Hav-ic/ci-cd-lab
